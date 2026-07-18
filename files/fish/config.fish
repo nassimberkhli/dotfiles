@@ -14,6 +14,7 @@ if status is-interactive
     alias rmpyc "~/Desktop/scripts/rm_pychache.sh"
     alias ai_code "~/Desktop/scripts/code_generate_by_ai.sh"
     alias ts "~/Desktop/scripts/temporary.sh"
+    alias ccc "~/Desktop/scripts/clear_claude.sh"
 
     # Open file
     alias ots "nv ~/Desktop/scripts/temporary.sh"
@@ -43,10 +44,6 @@ if status is-interactive
     alias pb 'playerctl position 20-'
     alias chess 'chess-tui -l $LICHESS_TOKEN'
     alias color "~/.config/color.sh"
-    alias ccs 'claude --dangerously-skip-permissions --model claude-sonnet-4.6'
-    alias cco 'claude --dangerously-skip-permissions --model claude-opus-4-6'
-    alias cch 'claude --dangerously-skip-permissions --model claude-haiku-4.5'
-    alias ccf 'claude --dangerously-skip-permissions --model claude-fable-5'
 
     cd ~/Desktop/projects
 end
