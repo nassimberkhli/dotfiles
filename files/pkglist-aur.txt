@@ -4,6 +4,7 @@ bridge-utils
 caelestia-shell
 dynamips
 envycontrol
+faugus-launcher
 gns3-gui
 gns3-server
 mpvpaper-git
