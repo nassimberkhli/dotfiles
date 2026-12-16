@@ -122,7 +122,10 @@ Item {
                 enabled: !screen.locker.busy
                 clip: true
 
-                onTextEdited: status.opacity = 0
+                onTextEdited: {
+                    status.opacity = 0
+                    Sim.ripple(Math.random() * screen.width, Math.random() * screen.height, 38 + Math.random() * 40, 0.22)
+                }
                 onAccepted: screen.locker.submit(text)
                 Keys.onEscapePressed: text = ""
 
