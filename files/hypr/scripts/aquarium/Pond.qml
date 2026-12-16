@@ -53,7 +53,7 @@ Item {
         anchors.fill: parent
         x: shadow ? 10 : 0
         y: shadow ? 18 : 0
-        readonly property color edge: shadow ? "#38000000" : Qt.alpha(spec.base, 0.33)
+        readonly property color edge: shadow ? "#38000000" : Qt.alpha(spec.base, 0.2)
         readonly property color flesh: shadow ? "#38000000" : spec.base
 
         function apply(g) {
@@ -61,6 +61,10 @@ Item {
             pecLLine.path = g.pecL
             pecRLine.path = g.pecR
             bodyLine.path = g.body
+            shadeLine.path = shadow ? [] : g.shade
+            sheenLine.path = shadow ? [] : g.sheen
+            pelLLine.path = shadow ? [] : g.pelL
+            pelRLine.path = shadow ? [] : g.pelR
             p0Line.path = g.patches.length > 0 ? g.patches[0] : []
             p1Line.path = g.patches.length > 1 ? g.patches[1] : []
             p2Line.path = g.patches.length > 2 ? g.patches[2] : []
@@ -69,10 +73,14 @@ Item {
         ShapePath { strokeWidth: -1; fillColor: fs.edge; PathPolyline { id: tailLine } }
         ShapePath { strokeWidth: -1; fillColor: fs.edge; PathPolyline { id: pecLLine } }
         ShapePath { strokeWidth: -1; fillColor: fs.edge; PathPolyline { id: pecRLine } }
+        ShapePath { strokeWidth: -1; fillColor: fs.edge; PathPolyline { id: pelLLine } }
+        ShapePath { strokeWidth: -1; fillColor: fs.edge; PathPolyline { id: pelRLine } }
         ShapePath { strokeWidth: -1; fillColor: fs.flesh; PathPolyline { id: bodyLine } }
         ShapePath { strokeWidth: -1; fillColor: fs.shadow ? "transparent" : (fs.spec.patches.length > 0 ? fs.spec.patches[0][0] : "transparent"); PathPolyline { id: p0Line } }
         ShapePath { strokeWidth: -1; fillColor: fs.shadow ? "transparent" : (fs.spec.patches.length > 1 ? fs.spec.patches[1][0] : "transparent"); PathPolyline { id: p1Line } }
         ShapePath { strokeWidth: -1; fillColor: fs.shadow ? "transparent" : (fs.spec.patches.length > 2 ? fs.spec.patches[2][0] : "transparent"); PathPolyline { id: p2Line } }
+        ShapePath { strokeWidth: -1; fillColor: "#2e000000"; PathPolyline { id: shadeLine } }
+        ShapePath { strokeWidth: -1; fillColor: "#24ffffff"; PathPolyline { id: sheenLine } }
     }
 
     Repeater { id: ripplePool; model: 12
