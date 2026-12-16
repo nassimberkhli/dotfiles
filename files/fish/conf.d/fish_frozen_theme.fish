@@ -8,38 +8,38 @@
 # for appropriate commands to add to ~/.config/fish/config.fish instead.
 # See also the release notes for fish 4.3.0 (run `help relnotes`).
 
-set --global fish_color_autosuggestion brblack
-set --global fish_color_cancel -r
-set --global fish_color_command --bold ffffff
-set --global fish_color_comment 16b800
-set --global fish_color_cwd 0000ff
+set --global fish_color_autosuggestion 5c5f69
+set --global fish_color_cancel 5c5f69
+set --global fish_color_command --bold eeeae2
+set --global fish_color_comment 5c5f69
+set --global fish_color_cwd 7692ac
 set --global fish_color_cwd_root red
-set --global fish_color_end cdca00
-set --global fish_color_error ff2e88
-set --global fish_color_escape brcyan
+set --global fish_color_end ec7a32
+set --global fish_color_error d03c2a
+set --global fish_color_escape 6f9f8f
 set --global fish_color_history_current --bold
-set --global fish_color_host normal
+set --global fish_color_host eeeae2
 set --global fish_color_host_remote yellow
-set --global fish_color_normal normal
-set --global fish_color_operator brcyan
-set --global fish_color_param 00ffaa
-set --global fish_color_quote 16b800
-set --global fish_color_redirection 16b800
-set --global fish_color_search_match white --background=brblack --bold
-set --global fish_color_selection white --background=brblack --bold
-set --global fish_color_status ff2e88
-set --global fish_color_user brgreen
-set --global fish_color_valid_path --bold
+set --global fish_color_normal eeeae2
+set --global fish_color_operator ec7a32
+set --global fish_color_param 7692ac
+set --global fish_color_quote e0b04a
+set --global fish_color_redirection ec7a32
+set --global fish_color_search_match e0b04a --background=5c5f69
+set --global fish_color_selection eeeae2 --background=5c5f69
+set --global fish_color_status d03c2a
+set --global fish_color_user 6f9f8f
+set --global fish_color_valid_path --underline
 set --global fish_pager_color_background
-set --global fish_pager_color_completion normal
-set --global fish_pager_color_description yellow -i
-set --global fish_pager_color_prefix normal --bold --underline
-set --global fish_pager_color_progress brwhite --background=cyan --bold
+set --global fish_pager_color_completion eeeae2
+set --global fish_pager_color_description 5c5f69
+set --global fish_pager_color_prefix ec7a32 --bold
+set --global fish_pager_color_progress 5c5f69
 set --global fish_pager_color_secondary_background
 set --global fish_pager_color_secondary_completion
 set --global fish_pager_color_secondary_description
 set --global fish_pager_color_secondary_prefix
-set --global fish_pager_color_selected_background -r
+set --global fish_pager_color_selected_background --background=5c5f69
 set --global fish_pager_color_selected_completion
 set --global fish_pager_color_selected_description
 set --global fish_pager_color_selected_prefix
