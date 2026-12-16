@@ -1,25 +1,26 @@
 {
-  "width": 1500,
-  "margin-top": 5,
-  "height": 32,
+  "margin-top": 10,
+  "margin-left": 14,
+  "margin-right": 14,
+  "height": 36,
   "tray": { "icon-size": 12, "spacing": 4 },
 
-  "modules-left": ["clock", "custom/cava"],
-  "modules-center": ["hyprland/workspaces"],
-  "modules-right": ["battery", "custom/coloreditor", "custom/sys", "network", "custom/power"],
+  "modules-left": ["hyprland/workspaces", "custom/magic"],
+  "modules-center": ["clock"],
+  "modules-right": ["custom/cava", "custom/server", "custom/sys", "network", "battery", "custom/coloreditor", "custom/power"],
 
   "clock": {
-    "interval": 5,
-    "format": "{:%Y-%m-%d | %H:%M:%S}",
+    "interval": 20,
+    "format": "<span alpha='55%'>{0:%a %d %b}</span>   {0:%H:%M}",
     "tooltip": true,
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "tooltip-format": "<span size='large'>{:%A %d %B %Y}</span>\n<tt><span size='large'>{calendar}</span></tt>",
     "calendar": {
       "format": {
-        "months": "<span><b>{}</b></span>",
+        "months": "",
         "days": "<span><b>{}</b></span>",
         "weeks": "<span><b>W{}</b></span>",
         "weekdays": "<span><b>{}</b></span>",
-        "today": "<span><b><u>{}</u></b></span>"
+        "today": "<span foreground='#e0b04a'><b><u>{}</u></b></span>"
       }
     }
   },
@@ -36,10 +37,18 @@
   "hyprland/workspaces": {
     "disable-scroll": true,
     "all-outputs": true,
-    "format": "{name}",
+    "format": "{icon}",
+    "format-icons": { "default": "", "active": "" },
     "on-click": "activate",
     "persistent-workspaces": { "*": 3 },
     "sort-by-number": true
+  },
+
+  "custom/magic": {
+    "format": "V",
+    "tooltip": false,
+    "on-click": "hyprctl dispatch togglespecialworkspace magic",
+    "interval": "once"
   },
 
   "network": {
@@ -63,6 +72,15 @@
     ]
   },
 
+  "custom/server": {
+    "format": "{}",
+    "exec": "~/.config/waybar/scripts/server.sh",
+    "return-type": "json",
+    "interval": 5,
+    "tooltip": true,
+    "on-click": "~/.config/waybar/scripts/server_menu.sh"
+  },
+
   "custom/sys": {
     "format": "{}",
     "exec": "~/.config/waybar/scripts/sys_usage.sh",
@@ -74,7 +92,8 @@
 
   "battery": {
     "interval": 5,
-    "format": "-{capacity}-",
+    "format": "{icon} {capacity}%",
+    "states": { "warning": 25, "critical": 12 },
     "format-icons": [
       "󰁺",
       "󰁻",
@@ -87,9 +106,9 @@
       "󰂂",
       "󰁹"
     ],
-    "format-charging": "{capacity}^",
-    "format-plugged": "--",
-    "format-full": "{capacity}",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰂄 {capacity}%",
+    "format-full": "󰁹 {capacity}%",
     "tooltip": true
   },
 
