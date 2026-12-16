@@ -12,6 +12,8 @@ FILES["cava"]="$HOME/.config/cava"
 FILES["dunst"]="$HOME/.config/dunst"
 FILES["rofi"]="$HOME/.config/rofi"
 FILES["swayosd"]="$HOME/.config/swayosd"
+FILES["gtk-3.0"]="$HOME/.config/gtk-3.0"
+FILES["gtk-4.0"]="$HOME/.config/gtk-4.0"
 FILES["color.sh"]="$HOME/.config/color.sh"
 
 # ~/.claude (Claude Code : statusline + réglages)
