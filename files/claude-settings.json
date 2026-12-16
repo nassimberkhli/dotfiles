@@ -5,6 +5,22 @@
     "command": "~/.claude/statusline.sh",
     "padding": 0
   },
+  "extraKnownMarketplaces": {
+    "rainbrand": {
+      "source": {
+        "source": "github",
+        "repo": "rainbrandai/rainbrand-skills"
+      }
+    }
+  },
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "skipDangerousModePermissionPrompt": true,
-  "theme": "dark"
+  "theme": "dark",
+  "voiceEnabled": true,
+  "enabledPlugins": {
+    "rainbrand@rainbrand": true
+  }
 }

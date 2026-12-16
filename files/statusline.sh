@@ -15,11 +15,11 @@
 input=$(cat)
 
 # Palette (hex patchés par color.sh)
-C_TEXT="#ffffff"     # libellés ctx / reset   (color_1)
-C_ACCENT="#cdca00"   # [user@session path]    (color_3)
-C_CTX_LOW="#00ffaa"  # contexte < 30 %        (color_4)
-C_CTX_MID="#16b800"  # contexte < 70 %        (color_6)
-C_CTX_HIGH="#ff2e88" # contexte < 100 %       (color_5)
+C_TEXT="#eeeae2"     # libellés ctx / reset   (color_1)
+C_ACCENT="#e0b04a"   # [user@session path]    (color_3)
+C_CTX_LOW="#7692ac"  # contexte < 30 %        (color_4)
+C_CTX_MID="#5c5f69"  # contexte < 70 %        (color_6)
+C_CTX_HIGH="#d03c2a" # contexte < 100 %       (color_5)
 C_DIM="#5a5a5a"      # séparateurs | et reset
 
 ansi() {

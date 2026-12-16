@@ -20,6 +20,7 @@ dmidecode
 dnf5
 dnsmasq
 docker
+docker-buildx
 docker-compose
 dunst
 efibootmgr
@@ -53,6 +54,7 @@ less
 lib32-gnutls
 lib32-nvidia-utils
 lib32-vulkan-radeon
+libinput-tools
 libpulse
 libvirt
 linux
@@ -67,7 +69,6 @@ neovim
 network-manager-applet
 networkmanager
 nftables
-nodejs-lts-iron
 npm
 nvidia-open
 nvidia-open-lts
@@ -92,7 +93,7 @@ python-protobuf
 python-pygame
 python-setuptools
 qbittorrent
-qemu-full
+qemu-desktop
 qt6-5compat
 qt6-multimedia-ffmpeg
 qt6-svg
@@ -103,6 +104,7 @@ rpm-tools
 rsync
 sddm
 slurp
+snapshot
 sof-firmware
 steam
 sway
@@ -111,11 +113,11 @@ swayosd
 synfigstudio
 texlive-basic
 texlive-bin
+texlive-fontsextra
 texlive-latex
 thunar
 tlp
 tlp-rdw
-tp_smapi
 tree
 ttf-nerd-fonts-symbols
 ufw
