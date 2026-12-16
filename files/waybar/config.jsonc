@@ -5,8 +5,8 @@
   "height": 36,
   "tray": { "icon-size": 12, "spacing": 4 },
 
-  "modules-left": ["hyprland/workspaces", "custom/magic"],
-  "modules-center": ["clock"],
+  "modules-left": ["clock"],
+  "modules-center": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/magic"],
   "modules-right": ["custom/cava", "custom/server", "custom/sys", "network", "battery", "custom/coloreditor", "custom/power"],
 
   "clock": {
@@ -44,11 +44,36 @@
     "sort-by-number": true
   },
 
-  "custom/magic": {
-    "format": "V",
+  "custom/ws1": {
+    "format": "{}",
+    "exec": "~/.config/waybar/scripts/dot.py 1",
+    "return-type": "json",
     "tooltip": false,
-    "on-click": "hyprctl dispatch togglespecialworkspace magic",
-    "interval": "once"
+    "on-click": "hyprctl dispatch workspace 1"
+  },
+
+  "custom/ws2": {
+    "format": "{}",
+    "exec": "~/.config/waybar/scripts/dot.py 2",
+    "return-type": "json",
+    "tooltip": false,
+    "on-click": "hyprctl dispatch workspace 2"
+  },
+
+  "custom/ws3": {
+    "format": "{}",
+    "exec": "~/.config/waybar/scripts/dot.py 3",
+    "return-type": "json",
+    "tooltip": false,
+    "on-click": "hyprctl dispatch workspace 3"
+  },
+
+  "custom/magic": {
+    "format": "{}",
+    "exec": "~/.config/waybar/scripts/dot.py magic",
+    "return-type": "json",
+    "tooltip": false,
+    "on-click": "hyprctl dispatch togglespecialworkspace magic"
   },
 
   "network": {

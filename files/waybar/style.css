@@ -47,8 +47,7 @@ tooltip label {
 #custom-sys,
 #custom-server,
 #network,
-#custom-power,
-#custom-magic {
+#custom-power {
   background: transparent;
   color: alpha(@first, 0.62);
   padding: 0 11px;
@@ -79,7 +78,6 @@ tooltip label {
 #custom-server,
 #network,
 #custom-coloreditor,
-#custom-magic,
 #custom-power {
   font-size: 15px;
 }
@@ -88,7 +86,6 @@ tooltip label {
 #custom-server:hover,
 #network:hover,
 #custom-coloreditor:hover,
-#custom-magic:hover,
 #custom-power:hover {
   color: @first;
   background: alpha(@first, 0.07);
