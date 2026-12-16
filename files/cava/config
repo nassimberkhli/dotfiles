@@ -21,8 +21,8 @@ style = stereo
 # Color gradient for bars using template variables
 gradient = 1
 gradient_count = 8
-gradient_color_1 = '#0000ff'
-gradient_color_2 = '#cdca00'
+gradient_color_1 = '#ec7a32'
+gradient_color_2 = '#e0b04a'
 gradient_color_3 = '#0000ff'
 gradient_color_4 = '#0000ff'
 gradient_color_5 = '#0000ff'

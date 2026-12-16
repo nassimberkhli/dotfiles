@@ -9,52 +9,50 @@
     follow = mouse
 
     # Géométrie — bloc net, coins carrés (pixel)
-    width = 360
-    height = 200
+    width = (300, 380)
+    height = (0, 220)
     origin = top-right
-    offset = 20x20
+    offset = 14x60
     scale = 0
     notification_limit = 5
 
     # Apparence 8-bit
     progress_bar = true
-    progress_bar_height = 10
-    progress_bar_frame_width = 1
+    highlight = "#ec7a32"
+    progress_bar_height = 4
+    progress_bar_frame_width = 0
     progress_bar_min_width = 150
     progress_bar_max_width = 340
 
     indicate_hidden = yes
-    transparency = 10
-    separator_height = 2
-    padding = 12
-    horizontal_padding = 14
-    text_icon_padding = 0
-    frame_width = 3
-    gap_size = 6
+    transparency = 0
+    separator_height = 0
+    padding = 16
+    horizontal_padding = 22
+    text_icon_padding = 16
+    frame_width = 1
+    gap_size = 10
     separator_color = frame
     sort = yes
-    corner_radius = 0
-
+    corner_radius = 20
     # Texte
-    font = monospace 11
-    line_height = 0
+    font = Adwaita Sans 11
+    line_height = 2
     markup = full
-    format = "<b>%s</b>\n%b"
     alignment = left
     vertical_alignment = center
-    show_age_threshold = 60
+    show_age_threshold = 30
     ellipsize = middle
     ignore_newline = no
     stack_duplicates = true
     hide_duplicate_count = false
-    show_indicators = yes
+    show_indicators = no
 
     # Icônes
     enable_recursive_icon_lookup = true
-    icon_position = left
+    icon_position = right
     min_icon_size = 0
-    max_icon_size = 48
-
+    max_icon_size = 40
     # Divers
     sticky_history = yes
     history_length = 20
@@ -71,19 +69,33 @@
     mouse_right_click = close_all
 
 [urgency_low]
-    background = "#000000"
-    foreground = "#cdca00"
-    frame_color = "#00ffaa"
+    format = "<span alpha='55%' size='small'>%a</span>\n<b>%s</b>\n<span alpha='75%'>%b</span>"
+    background = "#0a0a0b"
+    foreground = "#5c5f69"
+    frame_color = "#5c5f69"
     timeout = 5
 
 [urgency_normal]
-    background = "#000000"
-    foreground = "#ffffff"
-    frame_color = "#ffffff"
+    format = "<span alpha='55%' size='small'>%a</span>\n<b>%s</b>\n<span alpha='80%'>%b</span>"
+    background = "#0a0a0b"
+    foreground = "#eeeae2"
+    frame_color = "#5c5f69"
     timeout = 8
 
 [urgency_critical]
-    background = "#000000"
-    foreground = "#ffffff"
-    frame_color = "#ff2e88"
+    format = "<span alpha='55%' size='small'>%a</span>\n<span foreground='#d03c2a'><b>%s</b></span>\n%b"
+    background = "#0a0a0b"
+    foreground = "#eeeae2"
+    frame_color = "#d03c2a"
     timeout = 0
+
+# Un petit poisson par niveau d'urgence, à droite
+[icon_low]
+    msg_urgency = low
+    new_icon = /home/nojo/.config/dunst/icons/low.svg
+[icon_normal]
+    msg_urgency = normal
+    new_icon = /home/nojo/.config/dunst/icons/normal.svg
+[icon_critical]
+    msg_urgency = critical
+    new_icon = /home/nojo/.config/dunst/icons/critical.svg

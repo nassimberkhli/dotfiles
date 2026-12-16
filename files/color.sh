@@ -7,19 +7,15 @@
 # ──────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
-# ── Palette (les 5 couleurs + le fond) ──────────────────────────────────
-# ── Thème « vert phosphore » 8-bit (modifie librement) ──────────────────
-COLOR_BG="#000000" # fond noir (rofi, dunst, kitty)
-COLOR_1="#ffffff"  # vert phosphore — texte/premier plan (waybar:first, fish:end, kitty:fg)
-COLOR_2="#0000ff"  # cyan — accent principal (waybar:second, cava:grad1,
-#   fish:command, kitty:selection, rofi:accent, dunst:normal)
-COLOR_3="#cdca00" # lime — secondaire (waybar:third, fish:prompt 🕷,
-#   nvim:accent2, rofi:warn, dunst:low fg)
-COLOR_4="#00ffaa" # vert-cyan — accent 2 (nvim:accent, fish:param/folder,
-#   kitty:cursor, rofi:accent2, dunst:low frame)
-COLOR_5="#ff2e88" # magenta — alerte (cava:grad2, fish:error, rofi/dunst:urgent)
-COLOR_6="#16b800" # divers fish (comment, cwd, quote…) — vert sombre
-COLOR_7="#fc6603"
+# ── Thème « aquarium » (bassin de koï : fond gris/noir, robes blanc/orange/or) ──
+COLOR_BG="#0a0a0b" # fond du bassin (waybar, kitty, rofi, dunst, nvim)
+COLOR_1="#eeeae2"  # blanc koï — texte / premier plan
+COLOR_2="#ec7a32"  # orange koï — accent principal (prompt, nvim mode, cava, curseur)
+COLOR_3="#e0b04a"  # or — secondaire (chaînes, aujourd'hui du calendrier, avertissements)
+COLOR_4="#7692ac"  # bleu ardoise — accent froid (paramètres, dossiers, sélection)
+COLOR_5="#d03c2a"  # rouge koï — alerte / erreur
+COLOR_6="#5c5f69"  # ardoise — commentaires, texte atténué, bordures
+COLOR_7="#6f9f8f"  # vert d'eau — extra (ajouts git, ANSI vert)
 
 # ── Dossier de configuration (robuste, pas de ~ non étendu) ─────────────
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -66,6 +62,7 @@ color_waybar() {
     _sed "s|@define-color second .*|@define-color second $COLOR_3;|" "$f"
     _sed "s|@define-color third .*|@define-color third $COLOR_4;|" "$f"
     _sed "s|@define-color background .*|@define-color background $COLOR_BG;|" "$f"
+    _sed "s|foreground='#[0-9A-Fa-f]\{6\}'|foreground='$COLOR_3'|" "$CONF_DIR/waybar/config.jsonc"
 }
 
 # ── Cava ────────────────────────────────────────────────────────────────
@@ -78,8 +75,22 @@ color_cava() {
 # ── Neovim ──────────────────────────────────────────────────────────────
 color_nvim() {
     local f="$CONF_DIR/nvim/lua/core/palette.lua"
-    _sed "s|M.accent = .*|M.accent = \"$COLOR_2\"|" "$f"
-    _sed "s|M.accent2 = .*|M.accent2 = \"$COLOR_3\"|" "$f"
+    [ -w "$f" ] || return 0
+    cat >"$f" <<PAL
+-- Généré par color.sh (color_nvim) — ne pas éditer à la main.
+local M = {}
+
+M.bg = "$COLOR_BG"
+M.fg = "$COLOR_1"
+M.accent = "$COLOR_2" -- orange koï
+M.accent2 = "$COLOR_3" -- or
+M.cold = "$COLOR_4" -- bleu ardoise
+M.red = "$COLOR_5"
+M.dim = "$COLOR_6" -- ardoise
+M.green = "$COLOR_7" -- vert d'eau
+
+return M
+PAL
 }
 
 # ── Fish ────────────────────────────────────────────────────────────────
@@ -90,25 +101,47 @@ color_fish() {
 
     # fish veut les couleurs SANS le '#'
     local c1=${COLOR_1#\#} c2=${COLOR_2#\#} c3=${COLOR_3#\#}
-    local c4=${COLOR_4#\#} c5=${COLOR_5#\#} c6=${COLOR_6#\#}
-    local c7=${COLOR_1#\#}
+    local c4=${COLOR_4#\#} c5=${COLOR_5#\#} c6=${COLOR_6#\#} c7=${COLOR_7#\#}
 
-    # Syntax highlighting fish
-    _sed "s|set --global fish_color_param .*|set --global fish_color_param $c4|" "$theme"
-    _sed "s|set --global fish_color_command .*|set --global fish_color_command --bold $c1|" "$theme"
-    _sed "s|set --global fish_color_end .*|set --global fish_color_end $c3|" "$theme"
-    _sed "s|set --global fish_color_error .*|set --global fish_color_error $c5|" "$theme"
-    _sed "s|set --global fish_color_comment .*|set --global fish_color_comment $c6|" "$theme"
-    _sed "s|set --global fish_color_quote .*|set --global fish_color_quote $c6|" "$theme"
-    _sed "s|set --global fish_color_cwd .*|set --global fish_color_cwd $c2|" "$theme"
-    _sed "s|set --global fish_color_redirection .*|set --global fish_color_redirection $c6|" "$theme"
-    _sed "s|set --global fish_color_status .*|set --global fish_color_status $c5|" "$theme"
+    # Syntax highlighting fish : blanc = commandes, bleu = arguments,
+    # or = chaînes, orange = opérateurs, ardoise = commentaires / suggestions.
+    _fc() { _sed "s|^set --global $1 .*|set --global $1 $2|" "$theme"; }
+    _fc fish_color_normal "$c1"
+    _fc fish_color_command "--bold $c1"
+    _fc fish_color_param "$c4"
+    _fc fish_color_quote "$c3"
+    _fc fish_color_end "$c2"
+    _fc fish_color_operator "$c2"
+    _fc fish_color_redirection "$c2"
+    _fc fish_color_escape "$c7"
+    _fc fish_color_error "$c5"
+    _fc fish_color_status "$c5"
+    _fc fish_color_comment "$c6"
+    _fc fish_color_autosuggestion "$c6"
+    _fc fish_color_cwd "$c4"
+    _fc fish_color_user "$c7"
+    _fc fish_color_host "$c1"
+    _fc fish_color_valid_path "--underline"
+    _fc fish_color_selection "$c1 --background=$c6"
+    _fc fish_color_search_match "$c3 --background=$c6"
+    _fc fish_color_cancel "$c6"
+    _fc fish_pager_color_completion "$c1"
+    _fc fish_pager_color_description "$c6"
+    _fc fish_pager_color_prefix "$c2 --bold"
+    _fc fish_pager_color_progress "$c6"
+    _fc fish_pager_color_selected_background "--background=$c6"
+    _fc fish_pager_color_selected_completion "$c1"
+    _fc fish_pager_color_selected_description "$c1"
+    _fc fish_pager_color_selected_prefix "$c2 --bold"
 
-    # Prompt (deux lignes) : ancres par commentaire
-    # '# p-user'  = [user@host]    '# p-path' = [path]    '# p-arrow' = « > »
-    _sed "s|set_color --bold [0-9A-Fa-f]\{3,6\} # p-path|set_color --bold $c1 # p-path|" "$prompt"
-    _sed "s|set_color --bold [0-9A-Fa-f]\{3,6\} # p-user|set_color --bold $c3 # p-user|" "$prompt"
-    _sed "s|set_color --bold [0-9A-Fa-f]\{3,6\} # p-arrow|set_color --bold $c2 # p-arrow|" "$prompt"
+    # Prompt : ancres par commentaire
+    # '# p-dim' = chemin atténué   '# p-dir' = dossier courant   '# p-git' = branche
+    # '# p-arrow' = ❯ (orange)     '# p-err' = ❯ si la dernière commande a échoué
+    _sed "s|set_color [-a-z]* *[0-9A-Fa-f]\{3,6\} # p-dim|set_color $c6 # p-dim|" "$prompt"
+    _sed "s|set_color [-a-z]* *[0-9A-Fa-f]\{3,6\} # p-dir|set_color --bold $c1 # p-dir|" "$prompt"
+    _sed "s|set_color [-a-z]* *[0-9A-Fa-f]\{3,6\} # p-git|set_color $c4 # p-git|" "$prompt"
+    _sed "s|set_color [-a-z]* *[0-9A-Fa-f]\{3,6\} # p-arrow|set_color --bold $c2 # p-arrow|" "$prompt"
+    _sed "s|set_color [-a-z]* *[0-9A-Fa-f]\{3,6\} # p-err|set_color --bold $c5 # p-err|" "$prompt"
 
     # Couleurs ls / eza
     # di = directories
@@ -144,11 +177,27 @@ color_fish() {
 # ── Kitty ───────────────────────────────────────────────────────────────
 color_kitty() {
     local f="$CONF_DIR/kitty/kitty.conf"
-    _sed "s|^[[:space:]]*cursor[[:space:]].*|cursor $COLOR_1|" "$f"
+    _sed "s|^[[:space:]]*cursor[[:space:]].*|cursor $COLOR_2|" "$f"
     _sed "s|^[[:space:]]*foreground[[:space:]].*|foreground $COLOR_1|" "$f"
     _sed "s|^[[:space:]]*background[[:space:]].*|background $COLOR_BG|" "$f"
     _sed "s|^[[:space:]]*selection_foreground[[:space:]].*|selection_foreground $COLOR_BG|" "$f"
     _sed "s|^[[:space:]]*selection_background[[:space:]].*|selection_background $COLOR_4|" "$f"
+    _sed "s|^[[:space:]]*url_color[[:space:]].*|url_color $COLOR_4|" "$f"
+    # Barre d'onglets (couleurs en dur dans tab_bar.py)
+    local t="$CONF_DIR/kitty/tab_bar.py"
+    _sed "s|^FG = 0x.*|FG = 0x${COLOR_1#\#}|" "$t"
+    _sed "s|^ORANGE = 0x.*|ORANGE = 0x${COLOR_2#\#}|" "$t"
+    _sed "s|^SLATE = 0x.*|SLATE = 0x${COLOR_6#\#}|" "$t"
+    _sed "s|^RED = 0x.*|RED = 0x${COLOR_5#\#}|" "$t"
+    _sed "s|^tab_bar_background .*|tab_bar_background $COLOR_BG|" "$f"
+    _sed "s|^active_border_color .*|active_border_color $COLOR_2|" "$f"
+    # ANSI 0-15 : noir, rouge, vert d'eau, or, ardoise bleue, orange, bleu, blanc
+    local -a ansi=("#161618" "$COLOR_5" "$COLOR_7" "$COLOR_3" "$COLOR_4" "$COLOR_2" "$COLOR_4" "$COLOR_1"
+        "$COLOR_6" "$COLOR_5" "$COLOR_7" "$COLOR_3" "$COLOR_4" "$COLOR_2" "$COLOR_4" "$COLOR_1")
+    local i
+    for i in "${!ansi[@]}"; do
+        _sed "s|^[[:space:]]*color$i[[:space:]].*|color$i ${ansi[$i]}|" "$f"
+    done
 }
 
 # ── Rofi (pop-up / lanceur) ─────────────────────────────────────────────
@@ -171,12 +220,13 @@ color_dunst() {
     local tmp
     tmp="$(mktemp)"
     awk \
-        -v bg="$COLOR_BG" \
-        -v low_fg="$COLOR_3" -v low_fr="$COLOR_4" \
-        -v nor_fg="$COLOR_1" -v nor_fr="$COLOR_1" \
+        -v bg="$COLOR_BG" -v hi="$COLOR_2" \
+        -v low_fg="$COLOR_6" -v low_fr="$COLOR_6" \
+        -v nor_fg="$COLOR_1" -v nor_fr="$COLOR_6" \
         -v cri_fg="$COLOR_1" -v cri_fr="$COLOR_5" '
         /^\[/ { sec=$0 }
         {
+            if (sec=="[global]" && $1=="highlight") { print "    highlight = \"" hi "\""; next }
             if (sec=="[urgency_low]") {
                 if ($1=="background")  { print "    background = \"" bg "\"";     next }
                 if ($1=="foreground")  { print "    foreground = \"" low_fg "\""; next }
