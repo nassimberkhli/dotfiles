@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: sim
 
-    property int fishCount: 12
+    property int fishCount: 9
 
     property var fish: []
     property var pellets: []
@@ -22,14 +22,14 @@ Item {
 
     // robes : fond + taches [couleur, début, fin] (0 = tête, 1 = queue)
     readonly property var palettes: [
-        { base: "#eeeae2", patches: [["#d03c2a", 0.10, 0.45], ["#ec7a32", 0.55, 0.80]] },
-        { base: "#eeeae2", patches: [["#d03c2a", 0.05, 0.30], ["#d03c2a", 0.45, 0.75]] },
-        { base: "#e0b04a", patches: [["#eeeae2", 0.30, 0.62]] },
-        { base: "#3a3c44", patches: [["#7692ac", 0.15, 0.50]] },
-        { base: "#ec7a32", patches: [["#eeeae2", 0.40, 0.72]] },
-        { base: "#eeeae2", patches: [["#d03c2a", 0.12, 0.40], ["#3a3c44", 0.50, 0.62], ["#3a3c44", 0.70, 0.80]] },
-        { base: "#d8d4cb", patches: [] },
-        { base: "#7692ac", patches: [["#eeeae2", 0.35, 0.65]] }
+        { base: "#d9d4c6", patches: [["#b4402f", 0.10, 0.45], ["#cf7a45", 0.55, 0.80]] },
+        { base: "#d9d4c6", patches: [["#b4402f", 0.05, 0.30], ["#b4402f", 0.45, 0.75]] },
+        { base: "#c9a35a", patches: [["#d9d4c6", 0.30, 0.62]] },
+        { base: "#33363e", patches: [["#6e8794", 0.15, 0.50]] },
+        { base: "#cf7a45", patches: [["#d9d4c6", 0.40, 0.72]] },
+        { base: "#d9d4c6", patches: [["#b4402f", 0.12, 0.40], ["#33363e", 0.50, 0.62], ["#33363e", 0.70, 0.80]] },
+        { base: "#cfcabd", patches: [] },
+        { base: "#6e8794", patches: [["#d9d4c6", 0.35, 0.65]] }
     ]
 
     // formes de queue : longueur, écartement, creux au centre, ondulation, arrondi
@@ -243,7 +243,7 @@ Item {
         frame()
     }
 
-    Timer { interval: 42; running: true; repeat: true; onTriggered: sim.tick() }
+    Timer { interval: 50; running: true; repeat: true; onTriggered: sim.tick() }
 
     // gouttes discrètes à la surface
     Timer {

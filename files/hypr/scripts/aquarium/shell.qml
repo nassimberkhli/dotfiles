@@ -61,7 +61,7 @@ ShellRoot {
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.namespace: "aquarium-wall"
 
-            Background {}
+            Background { running: !sessionLock.locked }
             Pond { anchors.fill: parent; running: !sessionLock.locked }
         }
     }
