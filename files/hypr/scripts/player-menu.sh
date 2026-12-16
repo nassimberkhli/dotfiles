@@ -1,48 +1,32 @@
 #!/usr/bin/env bash
-# Menu rofi central de contrôle média.
-# Chaque action passe par swayosd-client --playerctl (donc l'OSD s'affiche aussi).
-# Esc fait disparaître l'interface.
+# Menu rofi de contrôle média (Alt+P).
+# - À l'ouverture : met le lecteur actif en pause.
+# - Rofi tourne en mode « script » : la fenêtre reste affichée entre deux actions
+#   (elle ne se ferme/rouvre plus), seule la liste est rafraîchie.
+# - Pas d'OSD swayosd : on pilote playerctl directement.
+# Esc ferme le menu.
 
-# Cible le lecteur ACTIF suivi par playerctld (celui que le menu affiche), en le
-# nommant EXPLICITEMENT : le « --player auto » de swayosd 0.3.1 fait sa propre
-# sélection MPRIS et peut viser un autre lecteur (ex. mpv alors que le menu
-# affiche Firefox) → l'OSD s'affiche mais rien ne se passe sur la bonne vidéo.
-LOG=/tmp/player-menu.log
-osd() {
-    local player action=$1
-    player=$(playerctl metadata --format '{{playerInstance}}' 2>/dev/null)
-    # Firefox gère mal « Stop » : son contrôleur média se désynchronise, l'instance
-    # MPRIS disparaît puis revient cassée (Pause ignoré jusqu'au rechargement de
-    # l'onglet). On convertit donc Stop en Pause pour Firefox.
-    case "$player" in firefox*) [ "$action" = stop ] && action=pause ;; esac
-    {
-        echo "=== $(date +%T) action=$action player=${player:-auto} ==="
-        echo "players: $(playerctl -l 2>&1 | tr '\n' ' ')"
-        echo "status avant: $(playerctl status 2>&1)"
-        swayosd-client --playerctl "$action" --player "${player:-auto}"
-        echo "swayosd exit: $?"
-        sleep 0.4
-        echo "status apres: $(playerctl status 2>&1)"
-    } >>"$LOG" 2>&1
-}
-
-# Lit une URL / playlist (YouTube, etc.) SANS ouvrir de navigateur : mpv joue le
-# flux en audio via yt-dlp, et expose une interface MPRIS (grâce à mpv-mpris) —
-# donc playerctl et ce menu peuvent ensuite la contrôler (play/pause, suivant…).
+SELF="$(readlink -f "$0")"
 SOCK="${XDG_RUNTIME_DIR:-/tmp}/player-menu-mpv.sock"
+
+P_PLAY="⏯  Play / Pause"
+P_NEXT="⏭  Suivant"
+P_PREV="⏮  Précédent"
+P_STOP="⏹  Stop"
+P_SHUF="⇄  Shuffle"
+P_SWAP="⇆  Changer de lecteur"
+P_URL="⊕  Lire une URL / playlist (mpv)"
+
+# Lit une URL / playlist (YouTube, etc.) SANS navigateur : mpv joue en audio via
+# yt-dlp et expose MPRIS (mpv-mpris), donc ce menu peut le contrôler ensuite.
 play_url() {
-    command -v mpv >/dev/null || {
-        notify-send "player-menu" "mpv n'est pas installé"
-        return
-    }
+    command -v mpv >/dev/null || { notify-send "player-menu" "mpv n'est pas installé"; return; }
     command -v yt-dlp >/dev/null ||
         notify-send "player-menu" "yt-dlp manquant : sudo pacman -S yt-dlp mpv-mpris"
-    local url mpris
+    local url
     url=$(printf '' | rofi -dmenu -p "URL / playlist" \
         -mesg "YouTube, SoundCloud, fichier… (audio, sans navigateur)")
     [ -z "$url" ] && return
-    # mpv-mpris est auto-chargé depuis /etc/mpv/scripts/ → pas besoin de --script.
-    # Remplace une éventuelle lecture précédente lancée depuis ce menu.
     pkill -f "player-menu-mpv.sock" 2>/dev/null
     setsid -f mpv --no-video --force-window=no --idle=no \
         --input-ipc-server="$SOCK" \
@@ -50,28 +34,43 @@ play_url() {
         -- "$url" >/dev/null 2>&1
 }
 
-while true; do
+# Affiche l'en-tête (statut + lecteur + titre) puis les entrées.
+list() {
+    local status player title
     status=$(playerctl status 2>/dev/null || echo "Aucun lecteur")
+    player=$(playerctl metadata --format '{{playerInstance}}' 2>/dev/null)
     title=$(playerctl metadata --format '{{ artist }} — {{ title }}' 2>/dev/null)
     [ -z "$title" ] && title="—"
+    printf '\0prompt\x1f♪ %s\n' "$status"
+    printf '\0message\x1f%s  [%s]\n' "$title" "${player:-aucun}"
+    printf '\0no-custom\x1ftrue\n'
+    printf '%s\n' "$P_PLAY" "$P_NEXT" "$P_PREV" "$P_STOP" "$P_SHUF" "$P_SWAP" "$P_URL"
+}
 
-    choice=$(printf '%s\n' \
-        "⏯  Play / Pause" \
-        "⏭  Suivant" \
-        "⏮  Précédent" \
-        "⏹  Stop" \
-        "⇄  Shuffle" \
-        "⊕  Lire une URL / playlist (mpv)" |
-        rofi -dmenu -i -no-case-sensitive -normalize-match \
-            -p "♪ $status" -mesg "$title" -no-custom)
-
-    case "$choice" in
-    "⏯  Play / Pause") osd play-pause ;;
-    "⏭  Suivant") osd next ;;
-    "⏮  Précédent") osd prev ;;
-    "⏹  Stop") osd stop ;;
-    "⇄  Shuffle") osd shuffle ;;
-    "⊕  Lire une URL / playlist (mpv)") play_url ;;
-    *) exit 0 ;; # Esc
+# Mode script (rofi nous rappelle avec l'entrée choisie en $1).
+if [ "${1:-}" = "--mode" ]; then
+    shift
+    player=$(playerctl metadata --format '{{playerInstance}}' 2>/dev/null)
+    case "${1:-}" in
+    "$P_PLAY") playerctl play-pause >/dev/null 2>&1 ;;
+    "$P_NEXT") playerctl next >/dev/null 2>&1 ;;
+    "$P_PREV") playerctl previous >/dev/null 2>&1 ;;
+    "$P_STOP")
+        # Firefox gère mal « Stop » (l'instance MPRIS se casse) → Pause.
+        case "$player" in firefox*) playerctl pause ;; *) playerctl stop ;; esac >/dev/null 2>&1 ;;
+    "$P_SHUF") playerctl shuffle Toggle >/dev/null 2>&1 ;;
+    "$P_SWAP") playerctld shift >/dev/null 2>&1 ;;
+    "$P_URL")
+        setsid -f bash -c "'$SELF' --url" >/dev/null 2>&1
+        exit 0 ;;
     esac
-done
+    sleep 0.25   # laisse le lecteur mettre son statut à jour
+    list
+    exit 0
+fi
+
+[ "${1:-}" = "--url" ] && { play_url; exit 0; }
+
+# Ouverture : pause automatique, puis menu persistant.
+playerctl pause >/dev/null 2>&1
+exec rofi -show media -modi "media:$SELF --mode" -i -normalize-match -no-custom
