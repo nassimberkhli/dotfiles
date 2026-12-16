@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Koï
+Description=Écran de connexion épuré : bassin de carpes koï interactif
+Author=Nassim
+License=MIT
+Version=1.0.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=koi
+Theme-API=2.2
+QtVersion=6

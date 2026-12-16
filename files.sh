@@ -34,6 +34,7 @@ FILES["HOMOARAK.TTF"]="/usr/share/fonts/HOMOARAK.TTF"
 FILES["sddm_spiderman"]="/usr/share/sddm/themes/sddm_spiderman"
 FILES["minimal-video"]="/usr/share/sddm/themes/minimal-video"
 FILES["sddm_surfer"]="/usr/share/sddm/themes/sddm_surfer"
+FILES["sddm_koi"]="/usr/share/sddm/themes/sddm_koi"
 FILES["backgrounds"]="/usr/share/backgrounds"
 FILES["tlp.conf"]="/etc/tlp.conf"
 
