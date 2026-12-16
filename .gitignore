@@ -8,3 +8,4 @@ file_to_copy/Wallpapers/*.mov
 
 # Cache d'icônes généré
 icon-theme.cache
+__pycache__/
