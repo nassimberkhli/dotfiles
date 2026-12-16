@@ -1,45 +1,35 @@
 @import "colors.css";
 
-/* petits points ; le point actif devient un trait */
-#workspaces {
-  background: transparent;
-  margin: 0 2px 0 10px;
-}
-
-#workspaces button {
+/* Points de 9px ; le point courant devient un trait. Quand le workspace
+   spécial « magic » est ouvert, le trait passe au point doré et le point
+   courant redevient un simple point. */
+#custom-ws1, #custom-ws2, #custom-ws3, #custom-magic {
   background-color: alpha(@first, 0.22);
   background-image: none;
-  outline: none;
-  min-width: 6px;
-  min-height: 6px;
+  font-size: 0;
+  min-width: 9px;
+  min-height: 9px;
   padding: 0;
-  margin: 14px 4px;
-  border: none;
-  box-shadow: none;
+  margin: 13px 5px;
   border-radius: 999px;
   transition: all 220ms ease;
 }
 
-#workspaces button:hover {
+#custom-ws1:hover, #custom-ws2:hover, #custom-ws3:hover {
   background-color: alpha(@first, 0.55);
-}
-
-#workspaces button.active {
-  background-color: @third;
-  min-width: 20px;
-}
-
-#workspaces button label {
-  font-size: 0;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-}
-
-#workspaces button.active,
-#workspaces button.active:hover {
   background-image: none;
-  border: none;
-  box-shadow: none;
+}
+
+#custom-ws1.active, #custom-ws2.active, #custom-ws3.active {
+  background-color: @third;
+  min-width: 30px;
+}
+
+#custom-magic, #custom-magic:hover {
+  background-color: #e0b04a;
+  background-image: none;
+}
+
+#custom-magic.on {
+  min-width: 30px;
 }
