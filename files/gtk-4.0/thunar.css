@@ -51,13 +51,24 @@
     animation-delay: 250ms;
 }
 
-.thunar .frame.standard-view .view:not(.rubberband),
-.thunar .frame.standard-view .view *:not(.rubberband) {
+/* Éléments transparents au repos ; survol discret ; sélection mise en avant (or) */
+.thunar .frame.standard-view .view:not(.rubberband):not(:selected),
+.thunar .frame.standard-view .view *:not(.rubberband):not(:selected) {
     background-color: transparent;
 }
 
+.thunar .frame.standard-view .view:hover:not(:selected),
+.thunar .frame.standard-view treeview.view:hover {
+    background-color: alpha(#eeeae2, 0.06);
+    border-radius: 10px;
+}
+
+.thunar .frame.standard-view .view:selected,
 .thunar .frame.standard-view .view *:selected {
-    color: #eeeae2;
+    color: #e0b04a;
+    background-color: alpha(#e0b04a, 0.16);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px alpha(#e0b04a, 0.55);
 }
 
 .thunar .rubberband {
