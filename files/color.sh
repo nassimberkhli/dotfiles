@@ -170,8 +170,14 @@ color_fish() {
     listing_colors="$listing_colors:Dockerfile.*=$white_fg"
     listing_colors="$listing_colors:Makefile=$file_fg"
 
-    _sed "s|^set -gx EZA_COLORS .*|set -gx EZA_COLORS \"$listing_colors\"|" "$extra"
-    _sed "s|^set -gx LS_COLORS .*|set -gx LS_COLORS \"$listing_colors\"|" "$extra"
+    # Types de fichiers : uniquement des couleurs de la palette
+    local c1 c2 c3 c4 c5 c6 c7
+    c1=$(_ansi_fg "$COLOR_1"); c2=$(_ansi_fg "$COLOR_2"); c3=$(_ansi_fg "$COLOR_3"); c4=$(_ansi_fg "$COLOR_4")
+    c5=$(_ansi_fg "$COLOR_5"); c6=$(_ansi_fg "$COLOR_6"); c7=$(_ansi_fg "$COLOR_7")
+    local ls_extra="ln=$c4:ex=1;$c7:so=$c2:pi=$c3:bd=$c3:cd=$c3:or=$c5:mi=$c5:su=$c1:sg=$c1:tw=1;$c4:ow=1;$c4:st=1;$c4"
+    local eza_extra="reset:ln=$c4:ex=1;$c7:so=$c2:pi=$c3:bd=$c3:cd=$c3:or=$c5:mi=$c5:ur=$c3:uw=$c5:ux=$c7:ue=$c7:gr=$c3:gw=$c5:gx=$c7:tr=$c3:tw=$c5:tx=$c7:su=$c2:sf=$c2:xa=$c6:sn=$c7:sb=$c7:uu=$c3:un=$c6:gu=$c3:gn=$c6:da=$c4:hd=4;$c1:lc=$c5:lm=$c5:ga=$c7:gm=$c3:gd=$c5:gv=$c4:gt=$c6:xx=$c6:lp=$c6:cc=$c5:bO=4;$c1:ic=$c6:sc=$c4:df=$c7:ds=$c6"
+    _sed "s|^set -gx EZA_COLORS .*|set -gx EZA_COLORS \"$listing_colors:$eza_extra\"|" "$extra"
+    _sed "s|^set -gx LS_COLORS .*|set -gx LS_COLORS \"$listing_colors:$ls_extra\"|" "$extra"
 }
 
 # ── Kitty ───────────────────────────────────────────────────────────────
@@ -191,8 +197,9 @@ color_kitty() {
     _sed "s|^RED = 0x.*|RED = 0x${COLOR_5#\#}|" "$t"
     _sed "s|^tab_bar_background .*|tab_bar_background $COLOR_BG|" "$f"
     _sed "s|^active_border_color .*|active_border_color $COLOR_2|" "$f"
+    _sed "s|^inactive_border_color .*|inactive_border_color $COLOR_6|" "$f"
     # ANSI 0-15 : noir, rouge, vert d'eau, or, ardoise bleue, orange, bleu, blanc
-    local -a ansi=("#161618" "$COLOR_5" "$COLOR_7" "$COLOR_3" "$COLOR_4" "$COLOR_2" "$COLOR_4" "$COLOR_1"
+    local -a ansi=("$COLOR_BG" "$COLOR_5" "$COLOR_7" "$COLOR_3" "$COLOR_4" "$COLOR_2" "$COLOR_4" "$COLOR_1"
         "$COLOR_6" "$COLOR_5" "$COLOR_7" "$COLOR_3" "$COLOR_4" "$COLOR_2" "$COLOR_4" "$COLOR_1")
     local i
     for i in "${!ansi[@]}"; do
