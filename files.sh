@@ -22,6 +22,7 @@ FILES["claude-settings.json"]="$HOME/.claude/settings.json"
 
 # ~/.local/share
 FILES["wallpapers"]="$HOME/.local/share/wallpapers"
+FILES["icons-koi"]="$HOME/.local/share/icons/Koi"
 
 # /etc
 FILES["environment"]="/etc/environment"

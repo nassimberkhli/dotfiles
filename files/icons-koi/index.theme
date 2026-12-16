@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Koi
+Comment=Dossiers ardoise assortis au shell « bassin de koï » (hérite d'Adwaita)
+Inherits=Adwaita,hicolor
+Directories=scalable/places
+
+[scalable/places]
+Context=Places
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable
