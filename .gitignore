@@ -5,3 +5,6 @@ files/fish/conf.d/secret_env.fish
 
 # Gros fichiers vidéo de fond
 file_to_copy/Wallpapers/*.mov
+
+# Cache d'icônes généré
+icon-theme.cache
