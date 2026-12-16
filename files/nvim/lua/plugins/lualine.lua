@@ -3,10 +3,17 @@ return {
   config = function()
     local p = require 'core.palette'
 
-    -- Barre épurée : pas d'aplats, pas de séparateurs ; seul le mode porte l'accent.
-    local function section(fg, gui) return { fg = fg, bg = 'NONE', gui = gui } end
+    -- Barre en blocs : fond sombre, mode coloré, branche et position sur ardoise.
+    local base, panel = '#16161a', '#23232a'
     local function mode(color)
-      return { a = section(color, 'bold'), b = section(p.dim), c = section(p.fg), x = section(p.dim), y = section(p.dim), z = section(p.dim) }
+      return {
+        a = { fg = p.bg, bg = color, gui = 'bold' },
+        b = { fg = p.fg, bg = panel },
+        c = { fg = p.fg, bg = base },
+        x = { fg = p.dim, bg = base },
+        y = { fg = p.fg, bg = panel },
+        z = { fg = p.bg, bg = p.accent2, gui = 'bold' },
+      }
     end
     local theme = {
       normal = mode(p.accent),
@@ -28,7 +35,7 @@ return {
         globalstatus = true,
       },
       sections = {
-        lualine_a = { { 'mode', fmt = function(str) return '● ' .. str:lower() end } },
+        lualine_a = { 'mode' },
         lualine_b = { { 'branch', icon = '' } },
         lualine_c = { { 'filename', file_status = true, path = 0, symbols = { modified = ' ●', readonly = ' ' } } },
         lualine_x = {
