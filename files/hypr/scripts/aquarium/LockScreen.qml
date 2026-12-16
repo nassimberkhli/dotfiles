@@ -46,6 +46,8 @@ Item {
         }
     }
 
+    Background {}
+
     // Pond : ses propres coordonnées, mêmes poissons que le fond d'écran
     Pond {
         anchors.fill: parent

@@ -51,10 +51,10 @@ Item {
         property bool shadow: false
         property var spec: ({ base: "#eeeae2", patches: [] })
         anchors.fill: parent
-        x: shadow ? 7 : 0
-        y: shadow ? 12 : 0
-        readonly property color edge: shadow ? "#59000000" : Qt.alpha(spec.base, 0.5)
-        readonly property color flesh: shadow ? "#59000000" : spec.base
+        x: shadow ? 10 : 0
+        y: shadow ? 18 : 0
+        readonly property color edge: shadow ? "#38000000" : Qt.alpha(spec.base, 0.33)
+        readonly property color flesh: shadow ? "#38000000" : spec.base
 
         function apply(g) {
             tailLine.path = g.tail

@@ -135,7 +135,8 @@ Rectangle {
 
                 onTextEdited: {
                     status.opacity = 0
-                    pond.ripple(form.mapToItem(pond, form.width / 2, 70).x, form.mapToItem(pond, 0, 70).y, 38, 0.22)
+                    var p = form.mapToItem(root, form.width / 2, 70)
+                    Sim.ripple(p.x, p.y, 38, 0.22)
                 }
                 onAccepted: {
                     if (text.length === 0) return
