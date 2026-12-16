@@ -40,6 +40,8 @@ FILES["sddm_surfer"]="/usr/share/sddm/themes/sddm_surfer"
 FILES["sddm_koi"]="/usr/share/sddm/themes/sddm_koi"
 FILES["backgrounds"]="/usr/share/backgrounds"
 FILES["tlp.conf"]="/etc/tlp.conf"
+FILES["battery-limit.sh"]="/usr/local/bin/battery-limit.sh"
+FILES["battery-limit.service"]="/etc/systemd/system/battery-limit.service"
 
 get_dest() {
     local key="$1"

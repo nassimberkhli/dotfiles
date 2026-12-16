@@ -943,6 +943,7 @@ configure_services() {
     enable_service_if_exists NetworkManager.service
     enable_service_if_exists NetworkManager-dispatcher.service
     enable_service_if_exists sddm.service
+    enable_service_if_exists battery-limit.service
 
     if pacman -Qi tlp >/dev/null 2>&1; then
         enable_service_if_exists tlp.service
