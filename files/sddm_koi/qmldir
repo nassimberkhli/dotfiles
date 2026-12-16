@@ -1,0 +1,3 @@
+singleton Sim 1.0 Sim.qml
+Pond 1.0 Pond.qml
+Background 1.0 Background.qml
