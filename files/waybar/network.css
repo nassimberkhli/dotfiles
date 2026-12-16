@@ -1,6 +1,5 @@
 @import "colors.css";
 
 #network.disconnected {
-  color: @third;
+  color: alpha(@first, 0.3);
 }
-

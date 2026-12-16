@@ -1,7 +1,6 @@
 @import "colors.css";
 
-#custom-cava
-{
-  margin-left: 50px;
-  margin-right: 40px;
+#custom-cava {
+  color: @third;
+  padding: 0 16px;
 }

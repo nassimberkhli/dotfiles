@@ -1,109 +1,64 @@
 return {
-	"nvim-lualine/lualine.nvim",
-	config = function()
-		local p = require("core.palette")
-		local accent = p.accent -- #3DA5FF
-		local accent2 = p.accent2 -- #F6C299
-		local white = "#FFFFFF"
+  'nvim-lualine/lualine.nvim',
+  config = function()
+    local p = require 'core.palette'
 
-		local theme = {
-			normal = {
-				a = { fg = white, bg = accent, gui = "bold" },
-				b = { fg = white, bg = accent },
-				c = { fg = white, bg = accent2 },
-			},
-			insert = {
-				a = { fg = white, bg = accent, gui = "bold" },
-				b = { fg = white, bg = accent },
-				c = { fg = white, bg = accent2 },
-			},
-			visual = {
-				a = { fg = white, bg = accent, gui = "bold" },
-				b = { fg = white, bg = accent },
-				c = { fg = white, bg = accent2 },
-			},
-			replace = {
-				a = { fg = white, bg = accent, gui = "bold" },
-				b = { fg = white, bg = accent },
-				c = { fg = white, bg = accent2 },
-			},
-			command = {
-				a = { fg = white, bg = accent, gui = "bold" },
-				b = { fg = white, bg = accent },
-				c = { fg = white, bg = accent2 },
-			},
-			inactive = {
-				a = { fg = white, bg = accent2 },
-				b = { fg = white, bg = accent2 },
-				c = { fg = white, bg = accent2 },
-			},
-		}
+    -- Barre épurée : pas d'aplats, pas de séparateurs ; seul le mode porte l'accent.
+    local function section(fg, gui) return { fg = fg, bg = 'NONE', gui = gui } end
+    local function mode(color)
+      return { a = section(color, 'bold'), b = section(p.dim), c = section(p.fg), x = section(p.dim), y = section(p.dim), z = section(p.dim) }
+    end
+    local theme = {
+      normal = mode(p.accent),
+      insert = mode(p.green),
+      visual = mode(p.cold),
+      replace = mode(p.red),
+      command = mode(p.accent2),
+      inactive = mode(p.dim),
+    }
 
-		require("lualine").setup({
-			options = {
-				theme = theme, -- ✅ important
-				icons_enabled = true,
-				section_separators = { left = "", right = "" },
-				component_separators = { left = "", right = "" },
-				disabled_filetypes = { "alpha", "neo-tree" },
-				always_divide_middle = true,
-			},
-			sections = {
-				lualine_a = {
-					{
-						"mode",
-						fmt = function(str)
-							return " " .. str
-						end,
-						color = { fg = white, bg = accent, gui = "bold" },
-					},
-				},
-				lualine_b = {
-					{ "branch", color = { fg = white, bg = accent } },
-				},
-				lualine_c = {
-					{ "filename", file_status = true, path = 0, color = { fg = white, bg = accent2 } },
-				},
-				lualine_x = {
-					{
-						"diagnostics",
-						sources = { "nvim_diagnostic" },
-						sections = { "error", "warn" },
-						symbols = { error = " ", warn = " ", info = " ", hint = " " },
-						colored = false,
-						update_in_insert = false,
-						always_visible = false,
-						color = { fg = white, bg = accent },
-					},
-					{
-						"diff",
-						colored = false,
-						symbols = { added = " ", modified = " ", removed = " " },
-						color = { fg = white, bg = accent },
-					},
-					{ "encoding", color = { fg = white, bg = accent } },
-					{ "filetype", color = { fg = white, bg = accent } },
-				},
-				lualine_y = {
-					{ "location", color = { fg = white, bg = accent } },
-				},
-				lualine_z = {
-					{ "progress", color = { fg = white, bg = accent } },
-				},
-			},
-			inactive_sections = {
-				lualine_a = {},
-				lualine_b = {},
-				lualine_c = { { "filename", path = 1, color = { fg = white, bg = accent2 } } },
-				lualine_x = { { "location", padding = 0, color = { fg = white, bg = accent } } },
-				lualine_y = {},
-				lualine_z = {},
-			},
-			tabline = {},
-			extensions = { "fugitive" },
-		})
-
-		-- Visuel (sélection)
-		vim.api.nvim_set_hl(0, "Visual", { bg = accent, fg = white })
-	end,
+    require('lualine').setup {
+      options = {
+        theme = theme,
+        icons_enabled = true,
+        section_separators = { left = '', right = '' },
+        component_separators = { left = '', right = '' },
+        disabled_filetypes = { 'alpha', 'neo-tree' },
+        always_divide_middle = true,
+        globalstatus = true,
+      },
+      sections = {
+        lualine_a = { { 'mode', fmt = function(str) return '● ' .. str:lower() end } },
+        lualine_b = { { 'branch', icon = '' } },
+        lualine_c = { { 'filename', file_status = true, path = 0, symbols = { modified = ' ●', readonly = ' ' } } },
+        lualine_x = {
+          {
+            'diagnostics',
+            sources = { 'nvim_diagnostic' },
+            sections = { 'error', 'warn' },
+            symbols = { error = ' ', warn = ' ', info = ' ', hint = ' ' },
+            colored = true,
+            diagnostics_color = { error = { fg = p.red }, warn = { fg = p.accent2 } },
+            update_in_insert = false,
+            always_visible = false,
+          },
+          {
+            'diff',
+            colored = true,
+            diff_color = { added = { fg = p.green }, modified = { fg = p.cold }, removed = { fg = p.red } },
+            symbols = { added = '+', modified = '~', removed = '-' },
+          },
+          'filetype',
+        },
+        lualine_y = { 'location' },
+        lualine_z = { 'progress' },
+      },
+      inactive_sections = {
+        lualine_c = { { 'filename', path = 1 } },
+        lualine_x = { 'location' },
+      },
+      tabline = {},
+      extensions = { 'fugitive' },
+    }
+  end,
 }

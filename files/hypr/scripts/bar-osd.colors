@@ -1,9 +1,9 @@
 # Couleurs de l'OSD à barres — généré par color.sh (color_barosd).
 # off  = barre éteinte (gris foncé)   low/mid/high = barres allumées par seuil
 off=#3a3a3a
-low=#0000ff
-mid=#cdca00
-high=#16b800
-fg=#ffffff
-bg=#000000
-border=#00ffaa
+low=#ec7a32
+mid=#e0b04a
+high=#5c5f69
+fg=#eeeae2
+bg=#0a0a0b
+border=#7692ac

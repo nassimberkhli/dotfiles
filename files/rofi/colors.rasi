@@ -1,10 +1,10 @@
 /* Palette pilotée par ~/.config/color.sh — ne pas éditer à la main */
 * {
-    bg:      #000000;
+    bg:      #0a0a0b;
     bg-alt:  #0a0a0a;
-    fg:      #ffffff;
-    accent:  #ffffff;
-    accent2: #00ffaa;
-    warn:    #cdca00;
-    urgent:  #ff2e88;
+    fg:      #eeeae2;
+    accent:  #eeeae2;
+    accent2: #7692ac;
+    warn:    #e0b04a;
+    urgent:  #d03c2a;
 }

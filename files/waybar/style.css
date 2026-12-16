@@ -7,51 +7,94 @@
 @import "sys.css";
 @import "workspaces.css";
 
-window#waybar {
-  background-color: transparent;
-  border-radius: 999px;
+/* Barre sobre : verre sombre, filet fin, une seule police, aucune pastille.
+   Les couleurs viennent de colors.css (éditeur de couleurs). */
+
+* {
+  font-family: "Adwaita Sans", "Symbols Nerd Font", "Material Symbols Rounded", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
   box-shadow: none;
+  text-shadow: none;
 }
 
-button:hover {
-  background: none;
-  background-image: none;
-  box-shadow: none;
-  border: none;
+window#waybar {
+  background: alpha(@background, 0.80);
+  border: 1px solid alpha(@first, 0.08);
+  border-radius: 14px;
+  color: alpha(@first, 0.82);
 }
 
 tooltip {
-  background-color: @background;
-  font-size: 15px;
-  text-shadow: none;
-  border: 2px solid @second;
-  border-radius: 0px;
-  padding: 8px 12px;
+  background: alpha(@background, 0.96);
+  border: 1px solid alpha(@first, 0.10);
+  border-radius: 10px;
 }
 
 tooltip label {
-  color: @first;
+  color: alpha(@first, 0.85);
+  font-size: 12px;
+  padding: 2px 4px;
 }
 
-#network,
-#custom-sys,
+#clock,
 #custom-cava,
+#battery,
 #custom-coloreditor,
-#battery {
-  color: @first;
-}
-
-#custom-power {
-  color: @first;
-}
-
-#network,
 #custom-sys,
-#custom-coloreditor,
-#custom-power {
-  font-size: 17px;
-  margin: 0 20px;
-  padding: 0 11px;
+#custom-server,
+#network,
+#custom-power,
+#custom-magic {
   background: transparent;
-  border-radius: 999px;
+  color: alpha(@first, 0.62);
+  padding: 0 11px;
+  margin: 5px 0;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+#clock {
+  color: @first;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+#custom-cava {
+  color: alpha(@first, 0.35);
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-right: 6px;
+}
+
+#battery {
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+#custom-sys,
+#custom-server,
+#network,
+#custom-coloreditor,
+#custom-magic,
+#custom-power {
+  font-size: 15px;
+}
+
+#custom-sys:hover,
+#custom-server:hover,
+#network:hover,
+#custom-coloreditor:hover,
+#custom-magic:hover,
+#custom-power:hover {
+  color: @first;
+  background: alpha(@first, 0.07);
+  border-radius: 8px;
+}
+
+#custom-power {
+  margin-right: 6px;
 }
