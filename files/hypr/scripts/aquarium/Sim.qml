@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: sim
 
-    property int fishCount: 9
+    property int fishCount: 8
 
     property var fish: []
     property var pellets: []
@@ -22,14 +22,14 @@ Item {
 
     // robes : fond + taches [couleur, début, fin] (0 = tête, 1 = queue)
     readonly property var palettes: [
-        { base: "#d9d4c6", patches: [["#b4402f", 0.10, 0.45], ["#cf7a45", 0.55, 0.80]] },
-        { base: "#d9d4c6", patches: [["#b4402f", 0.05, 0.30], ["#b4402f", 0.45, 0.75]] },
-        { base: "#c9a35a", patches: [["#d9d4c6", 0.30, 0.62]] },
-        { base: "#33363e", patches: [["#6e8794", 0.15, 0.50]] },
-        { base: "#cf7a45", patches: [["#d9d4c6", 0.40, 0.72]] },
-        { base: "#d9d4c6", patches: [["#b4402f", 0.12, 0.40], ["#33363e", 0.50, 0.62], ["#33363e", 0.70, 0.80]] },
-        { base: "#cfcabd", patches: [] },
-        { base: "#6e8794", patches: [["#d9d4c6", 0.35, 0.65]] }
+        { base: "#f1ece0", patches: [["#cf3b27", 0.08, 0.38], ["#ec8a3c", 0.50, 0.78]] },
+        { base: "#e9c25c", patches: [["#f1ece0", 0.35, 0.65], ["#cf3b27", 0.08, 0.26]] },
+        { base: "#e8e2d4", patches: [["#2c2f38", 0.08, 0.38], ["#cf3b27", 0.50, 0.78]] },
+        { base: "#d9d4c6", patches: [["#cf3b27", 0.10, 0.40], ["#cf3b27", 0.50, 0.78]] },
+        { base: "#ec8a3c", patches: [["#f1ece0", 0.40, 0.72]] },
+        { base: "#f1ece0", patches: [["#cf3b27", 0.12, 0.40], ["#2c2f38", 0.50, 0.62], ["#2c2f38", 0.70, 0.80]] },
+        { base: "#33363e", patches: [["#7692ac", 0.15, 0.50], ["#e8e2d4", 0.62, 0.78]] },
+        { base: "#e8e2d4", patches: [["#cf3b27", 0.05, 0.30], ["#cf3b27", 0.45, 0.75]] }
     ]
 
     // formes de queue : longueur, écartement, creux au centre, ondulation, arrondi
@@ -47,7 +47,7 @@ Item {
     function init() {
         var out = []
         for (var i = 0; i < fishCount; i++) {
-            var len = height * rnd(0.075, 0.18)
+            var len = height * rnd(0.095, 0.19)
             var h = rnd(-Math.PI, Math.PI)
             var x = rnd(width * 0.05, width * 0.95), y = rnd(height * 0.05, height * 0.95)
             var N = 14, sp = []
@@ -162,7 +162,7 @@ Item {
         var cx = (last.x + lastR.x) / 2, cy = (last.y + lastR.y) / 2
         var fl = f.len * 0.3 * T.len
         var spread = fl * T.spread / T.len * 1.0
-        var flutter = Math.sin(f.phase - N * 0.5 - 0.6) * f.len * 0.07 * T.wave
+        var flutter = Math.sin(f.phase - N * 0.5 - 0.6) * f.len * 0.095 * T.wave
         var pts = [last], steps = 9
         for (var s = 0; s < steps; s++) {
             var u = 1 - 2 * s / (steps - 1)
@@ -177,14 +177,29 @@ Item {
         return pts
     }
 
-    function pec(f, o, side) {
+    // moitié du corps (ventre ombré) ou bande étroite le long du dos (reflet)
+    function shadePts(o, side, f0, f1) {
+        var s = side > 0 ? o.L : o.R, out = []
+        for (var i = 0; i < s.length; i++) {
+            var c = s[i], e = { x: (o.L[i].x + o.R[i].x) / 2, y: (o.L[i].y + o.R[i].y) / 2 }
+            out.push(Qt.point(e.x + (c.x - e.x) * f1, e.y + (c.y - e.y) * f1))
+        }
+        for (var j = s.length - 1; j >= 0; j--) {
+            var c2 = s[j], e2 = { x: (o.L[j].x + o.R[j].x) / 2, y: (o.L[j].y + o.R[j].y) / 2 }
+            out.push(Qt.point(e2.x + (c2.x - e2.x) * f0, e2.y + (c2.y - e2.y) * f0))
+        }
+        return out
+    }
+
+    function pec(f, o, side, i0, i1, scale) {
+        var k0 = i0 === undefined ? 3 : i0, k1 = i1 === undefined ? 5 : i1, sc = scale === undefined ? 1.35 : scale
         var s = side > 0 ? o.L : o.R, sg = side > 0 ? 1 : -1
-        var a0 = s[3], a1 = s[5]
+        var a0 = s[k0], a1 = s[k1]
         var ang = a0.a
         var px = -Math.sin(ang) * sg, py = Math.cos(ang) * sg
         var sweep = 0.5 + 0.5 * Math.sin(f.phase * 0.8)
-        return [a0, { x: a0.x + px * f.len * (0.07 + 0.05 * sweep) - Math.cos(ang) * f.len * 0.12,
-                      y: a0.y + py * f.len * (0.07 + 0.05 * sweep) - Math.sin(ang) * f.len * 0.12 }, a1]
+        return [a0, { x: a0.x + px * f.len * (0.07 + 0.05 * sweep) * sc - Math.cos(ang) * f.len * 0.12 * sc,
+                      y: a0.y + py * f.len * (0.07 + 0.05 * sweep) * sc - Math.sin(ang) * f.len * 0.12 * sc }, a1]
     }
 
 
@@ -208,7 +223,9 @@ Item {
         var f = fish[i]
         var o = outline(f), N = f.sp.length
         var g = { tail: pts(tailPoints(f, o)), pecL: pts(pec(f, o, 1)), pecR: pts(pec(f, o, -1)),
-                  body: bandPts(o, 0, N - 1), patches: [] }
+                  pelL: pts(pec(f, o, 1, 8, 10, 0.55)), pelR: pts(pec(f, o, -1, 8, 10, 0.55)),
+                  body: bandPts(o, 0, N - 1), shade: shadePts(o, -1, 0.0, 1.0),
+                  sheen: shadePts(o, 1, 0.3, 0.7), patches: [] }
         for (var k = 0; k < f.pal.patches.length; k++) {
             var pt = f.pal.patches[k]
             g.patches.push(bandPts(o, Math.round(pt[1] * (N - 1)), Math.round(pt[2] * (N - 1))))
