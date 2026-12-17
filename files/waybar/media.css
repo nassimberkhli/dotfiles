@@ -1,0 +1,21 @@
+@import "colors.css";
+
+/* Contrôles du lecteur (MPD) : précédent · lecture/pause · suivant · aléatoire. */
+#custom-mprev, #custom-mplay, #custom-mnext, #custom-mshuf {
+  background: transparent;
+  color: alpha(@first, 0.62);
+  font-size: 15px;
+  padding: 0 7px;
+  margin: 5px 0;
+  transition: color 180ms ease;
+}
+
+#custom-mprev:hover, #custom-mplay:hover, #custom-mnext:hover, #custom-mshuf:hover {
+  color: @first;
+}
+
+#custom-mplay.playing { color: @third; }
+#custom-mshuf.off { color: alpha(@first, 0.3); }
+#custom-mshuf.on { color: @third; }
+
+#custom-mshuf { margin-right: 4px; }
