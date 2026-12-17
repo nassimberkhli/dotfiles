@@ -1,0 +1,78 @@
+#![enable(implicit_some)]
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+// Thème « aquarium » : minimaliste, fond du bassin, accents koï.
+// Chaque couleur porte un marqueur /*cN*/ : color.sh la réécrit (c0 = fond, c1..c7 = COLOR_1..7).
+(
+    default_album_art_path: None,
+    show_song_table_header: false,
+    draw_borders: false,
+    format_tag_separator: " · ",
+    browser_column_widths: [20, 38, 42],
+    background_color: "#0a0a0b"/*c0*/,
+    text_color: "#eeeae2"/*c1*/,
+    header_background_color: "#0a0a0b"/*c0*/,
+    modal_background_color: "#0a0a0b"/*c0*/,
+    modal_backdrop: false,
+    tab_bar: (
+        enabled: true,
+        active_style: (fg: "#0a0a0b"/*c0*/, bg: "#ec7a32"/*c2*/, modifiers: "Bold"),
+        inactive_style: (fg: "#5c5f69"/*c6*/),
+    ),
+    highlighted_item_style: (fg: "#e0b04a"/*c3*/, modifiers: "Bold"),
+    current_item_style: (fg: "#0a0a0b"/*c0*/, bg: "#ec7a32"/*c2*/, modifiers: "Bold"),
+    borders_style: (fg: "#5c5f69"/*c6*/),
+    highlight_border_style: (fg: "#ec7a32"/*c2*/),
+    symbols: (
+        song: "♪",
+        dir: "≈",
+        playlist: "≋",
+        marker: "›",
+        ellipsis: "…",
+    ),
+    level_styles: (
+        info: (fg: "#7692ac"/*c4*/),
+        warn: (fg: "#e0b04a"/*c3*/),
+        error: (fg: "#d03c2a"/*c5*/),
+        debug: (fg: "#6f9f8f"/*c7*/),
+        trace: (fg: "#5c5f69"/*c6*/),
+    ),
+    progress_bar: (
+        symbols: ["━", "╸", "─"],
+        track_style: (fg: "#5c5f69"/*c6*/),
+        elapsed_style: (fg: "#ec7a32"/*c2*/),
+        thumb_style: (fg: "#e0b04a"/*c3*/),
+    ),
+    scrollbar: (
+        symbols: ["│", "█", "▲", "▼"],
+        track_style: (fg: "#5c5f69"/*c6*/),
+        ends_style: (fg: "#5c5f69"/*c6*/),
+        thumb_style: (fg: "#ec7a32"/*c2*/),
+    ),
+    song_table_format: [
+        (prop: (kind: Property(Artist), style: (fg: "#7692ac"/*c4*/), default: (kind: Text("—"))), width: "35%"),
+        (prop: (kind: Property(Title), default: (kind: Text("—"))), width: "55%"),
+        (prop: (kind: Property(Duration), style: (fg: "#5c5f69"/*c6*/), default: (kind: Text("-:--"))), width: "10%", alignment: Right),
+    ],
+    layout: Split(
+        direction: Vertical,
+        panes: [
+            (size: "1", pane: Pane(Tabs)),
+            (size: "100%", pane: Pane(TabContent)),
+            (size: "1", pane: Pane(ProgressBar)),
+        ],
+    ),
+    cava: (
+        bg_color: "#0a0a0b"/*c0*/,
+        bar_symbols: ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'],
+        inverted_bar_symbols: ['▔', '🮂', '🮃', '▀', '🮄', '🮅', '🮆', '█'],
+        bar_width: 2,
+        bar_spacing: 1,
+        orientation: Bottom,
+        bar_color: Gradient({
+            0: "#7692ac"/*c4*/,
+            55: "#ec7a32"/*c2*/,
+            100: "#e0b04a"/*c3*/,
+        }),
+    ),
+)

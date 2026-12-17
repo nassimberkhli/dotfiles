@@ -545,6 +545,16 @@ install_core_desktop_stack() {
         pavucontrol
         libpulse
 
+        mpd
+        mpd-mpris
+        rmpc
+        yt-dlp
+        deno
+        ffmpeg
+        python
+        playerctl
+        cava
+
         hyprland
         hyprutils
         hyprlang
@@ -874,6 +884,7 @@ fix_user_permissions() {
         "$HOME/.config/dunst"
         "$HOME/.config/rofi"
         "$HOME/.config/swayosd"
+        "$HOME/.config/rmpc"
         "$HOME/.local/share/wallpapers"
         "$HOME/.claude"
     )
@@ -972,6 +983,13 @@ configure_user_services() {
 
     systemctl --user enable --now wireplumber.service >/dev/null 2>&1 ||
         warn "wireplumber.service utilisateur ignoré"
+
+    # Musique : MPD (piloté par rmpc, Alt+P) + pont MPRIS pour playerctl
+    mkdir -p "$HOME/Music" "$HOME/.config/mpd/playlists"
+    systemctl --user enable --now mpd.service >/dev/null 2>&1 ||
+        warn "mpd.service utilisateur ignoré"
+    systemctl --user enable --now mpd-mpris.service >/dev/null 2>&1 ||
+        warn "mpd-mpris.service utilisateur ignoré"
 }
 
 configure_shell() {
