@@ -7,8 +7,6 @@ envycontrol
 faugus-launcher
 gns3-gui
 gns3-server
-google-cloud-cli
-google-cloud-cli-bq
 google-cloud-cli-bundled-python3-unix
 google-cloud-cli-component-gke-gcloud-auth-plugin
 google-cloud-cli-gsutil

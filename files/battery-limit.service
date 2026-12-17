@@ -1,0 +1,11 @@
+[Unit]
+Description=Coupe la recharge de la batterie à 90 %
+
+[Service]
+ExecStart=/usr/local/bin/battery-limit.sh
+Restart=on-failure
+# Au arrêt du service, la recharge redevient normale.
+ExecStopPost=/bin/sh -c 'for f in /sys/bus/platform/drivers/ideapad_acpi/VPC*/conservation_mode; do echo 0 > "$f"; done'
+
+[Install]
+WantedBy=multi-user.target

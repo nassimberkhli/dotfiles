@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────────────────────────────
 #  color.sh — applique une palette unique à toute l'interface
-#  (waybar, rofi, dunst, cava, kitty, fish, neovim).
+#  (waybar, rofi, dunst, cava, rmpc, kitty, fish, neovim).
 #
 #  Édite UNIQUEMENT la palette ci-dessous, puis lance :  ./color.sh
 # ──────────────────────────────────────────────────────────────────────
@@ -70,6 +70,17 @@ color_cava() {
     local f="$CONF_DIR/cava/config"
     _sed "s|gradient_color_1 = .*|gradient_color_1 = '$COLOR_2'|" "$f"
     _sed "s|gradient_color_2 = .*|gradient_color_2 = '$COLOR_3'|" "$f"
+}
+
+# ── rmpc (thème « aquarium ») ───────────────────────────────────────────
+# Chaque couleur du thème est suivie d'un marqueur /*cN*/ (c0 = fond, c1..c7 = COLOR_1..7).
+color_rmpc() {
+    local f="$CONF_DIR/rmpc/themes/aquarium.ron"
+    local vals=("$COLOR_BG" "$COLOR_1" "$COLOR_2" "$COLOR_3" "$COLOR_4" "$COLOR_5" "$COLOR_6" "$COLOR_7")
+    local n
+    for n in 0 1 2 3 4 5 6 7; do
+        _sed "s|\"#[0-9A-Fa-f]\{6\}\"/\*c$n\*/|\"${vals[$n]}\"/*c$n*/|g" "$f"
+    done
 }
 
 # ── Neovim ──────────────────────────────────────────────────────────────
@@ -330,6 +341,7 @@ color_claude() {
 # ── Application ─────────────────────────────────────────────────────────
 color_waybar
 color_cava
+color_rmpc
 color_nvim
 color_fish
 color_kitty
@@ -356,6 +368,6 @@ reload_all() {
 }
 reload_all
 
-echo "✓ Palette appliquée : waybar, rofi, dunst, cava, kitty, fish (prompt 🕷 + dossiers), nvim, sddm."
+echo "✓ Palette appliquée : waybar, rofi, dunst, cava, rmpc, kitty, fish (prompt 🕷 + dossiers), nvim, sddm."
 echo "  (ouvre un nouveau shell fish pour le prompt 🕷, relance cava si utilisé ;"
 echo "   les couleurs SDDM seront visibles au prochain écran de connexion)"

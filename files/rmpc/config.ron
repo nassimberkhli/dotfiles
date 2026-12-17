@@ -1,0 +1,23 @@
+#![enable(implicit_some)]
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+// rmpc — client MPD aligné sur le thème « aquarium » (couleurs pilotées par ~/.config/color.sh).
+(
+    address: "127.0.0.1:6600",
+    theme: "aquarium",
+    max_fps: 30,
+    volume_step: 5,
+    enable_mouse: true,
+    tabs: [
+        (name: "Lecture", pane: Split(
+            direction: Vertical,
+            panes: [
+                (size: "35%", pane: Pane(Cava)),
+                (size: "100%", pane: Pane(Queue)),
+            ],
+        )),
+        (name: "Dossiers", pane: Pane(Directories)),
+        (name: "Playlists", pane: Pane(Playlists)),
+        (name: "Recherche", pane: Pane(Search)),
+    ],
+)

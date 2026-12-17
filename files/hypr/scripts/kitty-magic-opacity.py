@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Règle l'opacité de fond des terminaux kitty selon leur workspace :
-#   - workspace spécial "magic" -> opaque (1.0)
-#   - workspaces normaux        -> transparent (0.5)
+#   - workspace spécial "magic"      -> opaque (1.0)
+#   - fenêtre flottante (Super+P)    -> opaque (1.0)
+#   - workspaces normaux, en tuile   -> transparent (0.5)
 # Réagit dynamiquement à la création ET au déplacement des fenêtres,
 # en écoutant le socket d'événements de Hyprland.
 #
@@ -28,6 +29,7 @@ EVENTS = {
     "movewindowv2",
     "workspace",
     "workspacev2",
+    "changefloatingmode",
 }
 
 
@@ -41,7 +43,7 @@ def apply_all():
             continue
         pid = c.get("pid")
         ws = (c.get("workspace") or {}).get("name", "")
-        opacity = OPAQUE if ws == MAGIC else TRANSPARENT
+        opacity = OPAQUE if ws == MAGIC or c.get("floating") else TRANSPARENT
         subprocess.run(
             [
                 "kitten", "@",
