@@ -6,6 +6,8 @@
   music.py play-pl <id> [shuffle]   lire une playlist, dans l'ordre ou en aléatoire
   music.py delete-track <id>        supprimer de la bibliothèque (fichier en cache compris)
   music.py delete-pl <id>           supprimer une playlist
+  music.py rename-pl <id> <nom>     renommer une playlist
+  music.py rename-track <id> <nom>  renommer un son
   music.py new-pl <nom> [track-id]  créer une playlist (avec un titre éventuel)
   music.py import-url <lien>        ajouter un son (ou une playlist) depuis un lien YouTube
   music.py toggle <pl-id> <track-id>  ajouter / retirer un titre d'une playlist
@@ -83,6 +85,21 @@ def live_sync(pl_title, tid, added):
         c.disconnect()
 
 
+def rename_context(old, new):
+    """La playlist en cours de lecture est repérée par son titre : on suit le renommage."""
+    try:
+        with open(P.CTX) as f:
+            ctx = json.load(f)
+        if ctx.get("album") == old:
+            ctx["album"] = new
+            tmp = P.CTX + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(ctx, f, ensure_ascii=False)
+            os.replace(tmp, P.CTX)
+    except Exception:
+        pass
+
+
 def main(argv):
     cmd, args = argv[0], argv[1:]
     lib = P.load()
@@ -115,6 +132,27 @@ def main(argv):
             lib = P.load()
             lib["playlists"] = [p for p in lib["playlists"] if p["id"] != args[0]]
             P.save(lib)
+    elif cmd == "rename-pl":
+        name = args[1].strip() if len(args) > 1 else ""
+        if name:
+            old = None
+            with P.LIBLOCK:
+                lib = P.load()
+                for p in lib["playlists"]:
+                    if p["id"] == args[0]:
+                        old, p["title"] = p["title"], name
+                P.save(lib)
+            if old is not None:
+                rename_context(old, name)
+    elif cmd == "rename-track":
+        name = args[1].strip() if len(args) > 1 else ""
+        if name:
+            with P.LIBLOCK:
+                lib = P.load()
+                for t in lib["tracks"]:
+                    if t["id"] == args[0]:
+                        t["title"] = name
+                P.save(lib)
     elif cmd == "new-pl":
         name = args[0].strip()
         if name:

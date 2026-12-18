@@ -43,6 +43,7 @@ Item {
     property bool importing: false
     property string pendingTrack: ""
     property string colorFor: ""
+    property string renameFor: ""      // "pl:<id>" ou "track:<id>" en cours de renommage
     property string message: ""
 
     readonly property var player: Mpris.players.values.find(p => (p.dbusName || "").indexOf("mpd") >= 0) ?? null
@@ -65,6 +66,7 @@ Item {
     readonly property string iPlus: g(0xF0415)
     readonly property string iTrash: g(0xF01B4)
     readonly property string iPalette: g(0xF03D8)
+    readonly property string iEdit: g(0xF03EB)
     readonly property string iCheck: g(0xF012C)
     readonly property string iClose: g(0xF0156)
 
@@ -96,6 +98,7 @@ Item {
         armed = ""
         creating = false
         colorFor = ""
+        renameFor = ""
         nameField.text = ""
         search.focus = false
         nameField.focus = false
@@ -741,11 +744,26 @@ Item {
                         spacing: 2
                         IconButton {
                             size: 28
+                            on: music.renameFor === row.kind + ":" + row.modelData.id
+                            glyph: music.iEdit
+                            onClicked: {
+                                music.renameFor = row.kind + ":" + row.modelData.id
+                                music.colorFor = ""
+                                music.pendingTrack = ""
+                                music.creating = true
+                                nameField.text = row.modelData.title
+                                nameField.forceActiveFocus()
+                                nameField.selectAll()
+                            }
+                        }
+                        IconButton {
+                            size: 28
                             visible: row.kind === "pl"
                             on: music.colorFor === row.modelData.id
                             glyph: music.iPalette
                             onClicked: {
                                 music.colorFor = row.modelData.id
+                                music.renameFor = ""
                                 music.pendingTrack = ""
                                 music.creating = true
                                 nameField.text = row.modelData.color
@@ -831,6 +849,7 @@ Item {
                                 if (row.kind === "picknew") {
                                     music.pendingTrack = row.modelData.track
                                     music.colorFor = ""
+                                    music.renameFor = ""
                                     music.creating = true
                                     nameField.forceActiveFocus()
                                 } else {
@@ -866,7 +885,14 @@ Item {
                         font.pixelSize: 13
                         clip: true
                         onAccepted: {
-                            if (music.colorFor) {
+                            if (music.renameFor) {
+                                const t = text.trim()
+                                const sep = music.renameFor.indexOf(":")
+                                if (t) {
+                                    music.run(["rename-" + (music.renameFor.slice(0, sep) === "pl" ? "pl" : "track"), music.renameFor.slice(sep + 1), t])
+                                    music.say("Renommé : " + t)
+                                }
+                            } else if (music.colorFor) {
                                 const t = text.trim()
                                 if (t === "" || /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t)) {
                                     music.run(["set-color", music.colorFor, t])
@@ -887,15 +913,16 @@ Item {
                             text = ""
                             music.creating = false
                             music.colorFor = ""
+                            music.renameFor = ""
                             music.pendingTrack = ""
                         }
-                        Keys.onEscapePressed: { text = ""; music.creating = false; music.colorFor = ""; music.pendingTrack = ""; focus = false }
+                        Keys.onEscapePressed: { text = ""; music.creating = false; music.colorFor = ""; music.renameFor = ""; music.pendingTrack = ""; focus = false }
                     }
                     Caption {
                         x: 10
                         height: parent.height
                         visible: !nameField.text
-                        text: music.colorFor ? "Code hexa (#ec7a32) · vide = bleu-gris par défaut" : music.tab === 0 ? "Lien YouTube" : "Nom de la playlist, puis Entrée"
+                        text: music.renameFor ? "Nouveau nom, puis Entrée" : music.colorFor ? "Code hexa (#ec7a32) · vide = bleu-gris par défaut" : music.tab === 0 ? "Lien YouTube" : "Nom de la playlist, puis Entrée"
                         opacity: 0.45
                     }
                 }
@@ -929,6 +956,7 @@ Item {
                         onClicked: {
                             music.pendingTrack = ""
                             music.colorFor = ""
+                            music.renameFor = ""
                             music.creating = true
                             nameField.forceActiveFocus()
                         }
