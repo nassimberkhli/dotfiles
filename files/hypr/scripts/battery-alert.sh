@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pop-up dunst quand la batterie descend à 20 % puis 10 % (sur batterie uniquement).
-# Lancé par hyprland.conf (exec-once). Réarmé dès que la batterie remonte ou est branchée.
+# Lancé par hyprland.lua (exec-once). Réarmé dès que la batterie remonte ou est branchée.
 set -u
 BAT=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n1)
 [ -n "$BAT" ] || exit 0

@@ -91,7 +91,7 @@
     "exec": "~/.config/waybar/scripts/dot.py 1",
     "return-type": "json",
     "tooltip": false,
-    "on-click": "hyprctl dispatch workspace 1"
+    "on-click": "hyprctl dispatch \"hl.dsp.focus({ workspace = 1 })\""
   },
 
   "custom/ws2": {
@@ -99,7 +99,7 @@
     "exec": "~/.config/waybar/scripts/dot.py 2",
     "return-type": "json",
     "tooltip": false,
-    "on-click": "hyprctl dispatch workspace 2"
+    "on-click": "hyprctl dispatch \"hl.dsp.focus({ workspace = 2 })\""
   },
 
   "custom/ws3": {
@@ -107,7 +107,7 @@
     "exec": "~/.config/waybar/scripts/dot.py 3",
     "return-type": "json",
     "tooltip": false,
-    "on-click": "hyprctl dispatch workspace 3"
+    "on-click": "hyprctl dispatch \"hl.dsp.focus({ workspace = 3 })\""
   },
 
   "custom/magic": {
@@ -115,7 +115,7 @@
     "exec": "~/.config/waybar/scripts/dot.py magic",
     "return-type": "json",
     "tooltip": false,
-    "on-click": "hyprctl dispatch togglespecialworkspace magic"
+    "on-click": "hyprctl dispatch \"hl.dsp.workspace.toggle_special('magic')\""
   },
 
   "network": {
