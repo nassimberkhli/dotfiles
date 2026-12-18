@@ -208,7 +208,7 @@ install_gpu_drivers() {
         log "→ pilotes NVIDIA"
         # nvidia-dkms + linux-headers = indépendant du noyau (plus robuste qu'un clone)
         drivers+=(linux-headers nvidia-dkms nvidia-utils lib32-nvidia-utils egl-wayland libva-nvidia-driver)
-        warn "NVIDIA + Hyprland : ajoute les variables d'env dans hyprland.conf si l'affichage déconne"
+        warn "NVIDIA + Hyprland : ajoute les variables d'env dans hyprland.lua si l'affichage déconne"
         warn "  env = LIBVA_DRIVER_NAME,nvidia"
         warn "  env = __GLX_VENDOR_LIBRARY_NAME,nvidia"
         warn "  cursor:no_hardware_cursors = true"

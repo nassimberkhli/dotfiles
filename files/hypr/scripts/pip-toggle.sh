@@ -24,16 +24,25 @@ kitty_opacity() {
 }
 pinned=$(jq -r '.pinned' <<<"$w")
 
+# Hyprland >= 0.57 : les dispatchers sont en Lua (hyprctl dispatch "hl.dsp...")
+dsp() { hyprctl dispatch "$1" >/dev/null; }
+
 if [ "$floating" != "true" ]; then
     # Centre du moniteur qui porte la fenêtre
     mon=$(jq -r '.monitor' <<<"$w")
     read -r x y <<<"$(hyprctl monitors -j | jq -r --argjson m "$mon" \
         '.[]|select(.id==$m)|"\(.x + ((.width / .scale) - 480) / 2 | floor) \(.y + ((.height / .scale) - 270) / 2 | floor)"')"
-    hyprctl --batch "dispatch setfloating $t ; dispatch resizewindowpixel exact 480 270,$t ; dispatch movewindowpixel exact $x $y,$t ; dispatch alterzorder top,$t ; dispatch setprop $t opaque 1" >/dev/null
+    dsp "hl.dsp.window.float({ action = 'enable', window = '$t' })"
+    dsp "hl.dsp.window.resize({ x = 480, y = 270, window = '$t' })"
+    dsp "hl.dsp.window.move({ x = $x, y = $y, window = '$t' })"
+    dsp "hl.dsp.window.alter_zorder({ mode = 'top', window = '$t' })"
+    dsp "hl.dsp.window.set_prop({ prop = 'opaque', value = 1, window = '$t' })"
     kitty_opacity 1.0
 elif [ "$pinned" != "true" ]; then
-    hyprctl dispatch pin "$t" >/dev/null
+    dsp "hl.dsp.window.pin({ action = 'enable', window = '$t' })"
 else
-    hyprctl --batch "dispatch pin $t ; dispatch settiled $t ; dispatch setprop $t opaque 0" >/dev/null
+    dsp "hl.dsp.window.pin({ action = 'disable', window = '$t' })"
+    dsp "hl.dsp.window.float({ action = 'disable', window = '$t' })"
+    dsp "hl.dsp.window.set_prop({ prop = 'opaque', value = 0, window = '$t' })"
     kitty_opacity 0.5
 fi

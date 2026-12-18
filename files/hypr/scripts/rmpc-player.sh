@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Alt+P : lecteur de musique — player.py (YouTube sur MPD) sous un bassin de koï ASCII animé, avec le vrai cava en dessous.
-# Fenêtre flottante, centrée et opaque (cf. règles dans hyprland.conf).
+# Fenêtre flottante, centrée et opaque (cf. règles dans hyprland.lua).
 # Un second appui ferme le lecteur. Les couleurs viennent de ~/.config/color.sh.
 
 CLASS="rmpc-player"
