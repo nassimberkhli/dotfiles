@@ -72,6 +72,8 @@ neovim
 network-manager-applet
 networkmanager
 nftables
+noto-fonts-cjk
+noto-fonts-emoji
 npm
 nvidia-open
 nvidia-open-lts
