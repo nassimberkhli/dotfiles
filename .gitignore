@@ -18,3 +18,8 @@ files/waybar/clock/clock.so
 files/waybar/clock/clock.so.new
 files/waybar/mixer/mixer.so
 files/waybar/mixer/mixer.so.new
+
+# Sauvegardes et fichiers temporaires
+*.bak
+*.orig
+*.swp
