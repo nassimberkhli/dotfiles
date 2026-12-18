@@ -7,7 +7,7 @@
 
   "modules-left": ["cffi/clock"],
   "modules-center": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/magic"],
-  "modules-right": ["group/media", "custom/server", "cffi/mixer", "network", "battery", "custom/power"],
+  "modules-right": ["custom/cava", "custom/server", "cffi/mixer", "network", "battery", "custom/power"],
 
   "cffi/mixer": {
     "module_path": "~/.config/waybar/mixer/mixer.so"
@@ -15,48 +15,6 @@
 
   "cffi/clock": {
     "module_path": "~/.config/waybar/clock/clock.so"
-  },
-
-  "group/media": {
-    "orientation": "inherit",
-    "drawer": {
-      "transition-duration": 300,
-      "transition-left-to-right": false,
-      "click-to-reveal": false
-    },
-    "modules": ["custom/cava", "custom/mprev", "custom/mplay", "custom/mnext", "custom/mshuf"]
-  },
-
-  "custom/mprev": {
-    "format": "{}",
-    "exec": "~/.config/waybar/scripts/media.sh prev",
-    "return-type": "json",
-    "tooltip": false,
-    "on-click": "playerctl -p mpd previous"
-  },
-
-  "custom/mplay": {
-    "format": "{}",
-    "exec": "~/.config/waybar/scripts/media.sh play",
-    "return-type": "json",
-    "tooltip": false,
-    "on-click": "playerctl -p mpd play-pause"
-  },
-
-  "custom/mnext": {
-    "format": "{}",
-    "exec": "~/.config/waybar/scripts/media.sh next",
-    "return-type": "json",
-    "tooltip": false,
-    "on-click": "playerctl -p mpd next"
-  },
-
-  "custom/mshuf": {
-    "format": "{}",
-    "exec": "~/.config/waybar/scripts/media.sh shuffle",
-    "return-type": "json",
-    "tooltip": false,
-    "on-click": "playerctl -p mpd shuffle toggle"
   },
 
   "custom/power": {
