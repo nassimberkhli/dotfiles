@@ -986,7 +986,7 @@ configure_user_services() {
     systemctl --user enable --now wireplumber.service >/dev/null 2>&1 ||
         warn "wireplumber.service utilisateur ignoré"
 
-    # Musique : MPD (piloté par rmpc, Alt+P) + pont MPRIS pour playerctl
+    # Musique : MPD (piloté par le panneau musique de la waybar) + pont MPRIS pour playerctl
     mkdir -p "$HOME/Music" "$HOME/.config/mpd/playlists"
     systemctl --user enable --now mpd.service >/dev/null 2>&1 ||
         warn "mpd.service utilisateur ignoré"

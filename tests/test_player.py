@@ -1,4 +1,4 @@
-"""Tests hors ligne du lecteur Alt+P, sans accès à MPD ni à la bibliothèque personnelle."""
+"""Tests hors ligne du lecteur de musique (rmpc/player.py), sans accès à MPD ni à la bibliothèque personnelle."""
 import curses
 import json
 import sys
