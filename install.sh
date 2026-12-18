@@ -569,6 +569,8 @@ install_core_desktop_stack() {
         hyprpolkitagent
 
         waybar
+        gtk3
+        gtk-layer-shell
         spdlog
         fmt
 

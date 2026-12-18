@@ -74,3 +74,29 @@ git clone git@github.com:nassimberkhli/dotfiles.git
 cd dotfiles
 ./install.sh
 ```
+
+## Waybar
+
+Hover over the clock to see the current month. Scroll to browse months.
+Moving the pointer away resets the calendar to the current month.
+
+Hover over the server icon to see CPU usage, memory usage and temperature
+above the Docker containers and listening ports. Left-click to open the
+server menu or right-click to launch `btop`.
+
+Hover over the volume icon to open the mixer. Scroll on the icon to change
+the master volume or click it to mute. The panel includes per-stream volumes,
+device selection, automatic headset switching and optional pause on unplug.
+
+`./install.sh` and `./update.sh --system` compile both Waybar modules and set
+their absolute paths for the current user. After editing the installed C sources,
+rebuild and reload Waybar with
+
+```sh
+make -C ~/.config/waybar/clock
+make -C ~/.config/waybar/mixer
+pkill -USR2 -x waybar
+```
+
+`./update.sh --repos` saves the sources. The compiled modules and personal
+preferences in `~/.local/state/waybar/` stay local.

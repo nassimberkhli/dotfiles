@@ -84,6 +84,9 @@ copy_item() {
     if have rsync; then
         local cmd=(rsync -a)
         [ "$chown_user" -eq 1 ] && cmd+=(--chown="$(id -u)":"$(id -g)")
+        if [ "$src" = "${FILES[waybar]}" ] || [ "$dst" = "${FILES[waybar]}" ]; then
+            cmd+=(--exclude='/clock/clock.so*' --exclude='/mixer/mixer.so*' --exclude='/mixer/__pycache__/')
+        fi
 
         if [ -d "$src" ]; then
             if [ "$use_sudo" -eq 1 ]; then
@@ -121,6 +124,41 @@ copy_item() {
     log "[ok] $src → $dst"
 }
 
+prepare_waybar_module() {
+    local bar="$1" module="$2"
+    if [ "$DRY_RUN" -eq 1 ]; then
+        log "[dry-run] adaptation du chemin de $module dans $bar/config.jsonc"
+        if [ "$MODE" = system ]; then log "[dry-run] make -C '$bar/$module'"; fi
+        return
+    fi
+    [ -f "$bar/$module/Makefile" ] || return 0
+
+    # Waybar transmet module_path directement à dlopen. Seul le dépôt utilise ~.
+    python3 - "$bar/config.jsonc" "${FILES[waybar]}" "$MODE" "$module" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+config = Path(sys.argv[1])
+relative = f"{sys.argv[4]}/{sys.argv[4]}.so"
+source, target = f"~/.config/waybar/{relative}", f"{sys.argv[2]}/{relative}"
+if sys.argv[3] == "repos":
+    source, target = target, source
+text = config.read_text()
+updated = text.replace(json.dumps(source), json.dumps(target))
+if updated != text:
+    config.write_text(updated)
+PY
+    if [ "$MODE" = system ]; then
+        make -C "$bar/$module" -B "$module.so"
+    fi
+}
+
+prepare_waybar() {
+    prepare_waybar_module "$1" clock
+    prepare_waybar_module "$1" mixer
+}
+
 # --- Parcours du mapping ---
 for rel in "${!FILES[@]}"; do
     dest="${FILES[$rel]}"
@@ -132,6 +170,7 @@ for rel in "${!FILES[@]}"; do
             copy_item "$src_repo" "$dest" 1 0
         else
             copy_item "$src_repo" "$dest" 0 0
+            if [ "$rel" = waybar ]; then prepare_waybar "$dest"; fi
         fi
     else
         # système -> repo
@@ -144,6 +183,7 @@ for rel in "${!FILES[@]}"; do
         else
             if [ -e "$dest" ]; then
                 copy_item "$dest" "$src_repo" 0 0
+                if [ "$rel" = waybar ]; then prepare_waybar "$src_repo"; fi
             else
                 log "[skip] $dest absent (user)"
             fi
@@ -158,7 +198,9 @@ if [ "$MODE" = "repos" ] && have pacman; then
         log "[dry-run] pacman -Qqem > '$SRC_ROOT/pkglist-aur.txt'"
     else
         pacman -Qqen >"$SRC_ROOT/pkglist-officiel.txt"
-        pacman -Qqem >"$SRC_ROOT/pkglist-aur.txt"
+        # Quickshell sert au fond koï et au mélangeur, même installé en dépendance.
+        { pacman -Qqem; pacman -Qq quickshell-git 2>/dev/null || true; } |
+            LC_ALL=C sort -u >"$SRC_ROOT/pkglist-aur.txt"
         log "[ok] listes de paquets régénérées (pkglist-officiel.txt, pkglist-aur.txt)"
     fi
 fi
