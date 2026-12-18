@@ -5,24 +5,16 @@
   "height": 36,
   "tray": { "icon-size": 12, "spacing": 4 },
 
-  "modules-left": ["clock"],
+  "modules-left": ["cffi/clock"],
   "modules-center": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/magic"],
-  "modules-right": ["group/media", "custom/server", "custom/sys", "network", "battery", "custom/power"],
+  "modules-right": ["group/media", "custom/server", "cffi/mixer", "network", "battery", "custom/power"],
 
-  "clock": {
-    "interval": 20,
-    "format": "<span alpha='55%'>{0:%a %d %b}</span>   {0:%H:%M}",
-    "tooltip": true,
-    "tooltip-format": "<span size='large'>{:%A %d %B %Y}</span>\n<tt><span size='large'>{calendar}</span></tt>",
-    "calendar": {
-      "format": {
-        "months": "",
-        "days": "<span><b>{}</b></span>",
-        "weeks": "<span><b>W{}</b></span>",
-        "weekdays": "<span><b>{}</b></span>",
-        "today": "<span foreground='#e0b04a'><b><u>{}</u></b></span>"
-      }
-    }
+  "cffi/mixer": {
+    "module_path": "~/.config/waybar/mixer/mixer.so"
+  },
+
+  "cffi/clock": {
+    "module_path": "~/.config/waybar/clock/clock.so"
   },
 
   "group/media": {
@@ -71,7 +63,7 @@
     "exec": "printf '{\"text\":\"\",\"tooltip\":\"power option\"}'",
     "return-type": "json",
     "format": "{}",
-    "tooltip": true,
+    "tooltip": false,
     "on-click": "~/.config/waybar/scripts/powermenu.sh",
     "interval": "once"
   },
@@ -124,11 +116,7 @@
     "format-ethernet": "",
     "format-disconnected": "󰖪",
 
-    "tooltip": true,
-    "tooltip-format-wifi": "{essid} | {signalStrength}%\n{ipaddr}",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
-    "tooltip-format-disconnected": "Déconnecté",
-    "tooltip-format-disabled": "Wi-Fi désactivé",
+    "tooltip": false,
 
     "on-click": "kitty -e nmtui",
     "format-icons": [
@@ -144,17 +132,9 @@
     "exec": "~/.config/waybar/scripts/server.sh",
     "return-type": "json",
     "interval": 5,
-    "tooltip": true,
-    "on-click": "~/.config/waybar/scripts/server_menu.sh"
-  },
-
-  "custom/sys": {
-    "format": "{}",
-    "exec": "~/.config/waybar/scripts/sys_usage.sh",
-    "return-type": "json",
-    "interval": 2,
-    "tooltip": true,
-    "on-click": "kitty -e btop"
+    "tooltip": false,
+    "on-click": "~/.config/waybar/scripts/server_menu.sh",
+    "on-click-right": "kitty -e btop"
   },
 
   "battery": {
@@ -176,7 +156,7 @@
     "format-charging": "󰂄 {capacity}%",
     "format-plugged": "󰂄 {capacity}%",
     "format-full": "󰁹 {capacity}%",
-    "tooltip": true
+    "tooltip": false
   },
 
   "custom/cava": {

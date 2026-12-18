@@ -5,7 +5,6 @@
 @import "media.css";
 @import "network.css";
 @import "power.css";
-@import "sys.css";
 @import "workspaces.css";
 
 /* Barre sobre : verre sombre, filet fin, une seule police, aucune pastille.
@@ -23,15 +22,16 @@
 }
 
 window#waybar {
-  background: alpha(@background, 0.80);
-  border: 1px solid alpha(@first, 0.08);
+  /* Même teinte que les panneaux (voir mixer/Dock.qml : fond + 7,5 % d'encre, 94 %). */
+  background: alpha(mix(@background, @first, 0.075), 0.94);
+  border: none;
   border-radius: 14px;
   color: alpha(@first, 0.82);
 }
 
 tooltip {
-  background: alpha(@background, 0.96);
-  border: 1px solid alpha(@first, 0.10);
+  background: alpha(mix(@background, @first, 0.075), 0.94);
+  border: none;
   border-radius: 10px;
 }
 
@@ -41,11 +41,10 @@ tooltip label {
   padding: 2px 4px;
 }
 
-#clock,
 #custom-cava,
 #battery,
-#custom-sys,
 #custom-server,
+#mixer label,
 #network,
 #custom-power {
   background: transparent;
@@ -53,12 +52,6 @@ tooltip label {
   padding: 0 11px;
   margin: 5px 0;
   transition: color 180ms ease, background 180ms ease;
-}
-
-#clock {
-  color: @first;
-  font-weight: 600;
-  letter-spacing: 0.4px;
 }
 
 #custom-cava {
@@ -74,15 +67,15 @@ tooltip label {
   margin-right: 4px;
 }
 
-#custom-sys,
 #custom-server,
+#mixer label,
 #network,
 #custom-power {
   font-size: 15px;
 }
 
-#custom-sys:hover,
 #custom-server:hover,
+#mixer:hover label,
 #network:hover,
 #custom-power:hover {
   color: @first;
