@@ -42,6 +42,7 @@ Item {
     property bool creating: false
     property bool importing: false
     property string pendingTrack: ""
+    property string colorFor: ""
     property string message: ""
 
     readonly property var player: Mpris.players.values.find(p => (p.dbusName || "").indexOf("mpd") >= 0) ?? null
@@ -63,6 +64,7 @@ Item {
     readonly property string iSearch: g(0xF0349)
     readonly property string iPlus: g(0xF0415)
     readonly property string iTrash: g(0xF01B4)
+    readonly property string iPalette: g(0xF03D8)
     readonly property string iCheck: g(0xF012C)
     readonly property string iClose: g(0xF0156)
 
@@ -93,6 +95,7 @@ Item {
         pickerFor = ""
         armed = ""
         creating = false
+        colorFor = ""
         nameField.text = ""
         search.focus = false
         nameField.focus = false
@@ -119,7 +122,7 @@ Item {
             const byId = {}
             for (const t of lib.tracks) byId[t.id] = t
             for (const p of shownPlaylists) {
-                out.push({kind: "pl", id: p.id, title: p.title, sub: p.tracks.length + " titres"})
+                out.push({kind: "pl", id: p.id, title: p.title, sub: p.tracks.length + " titres", color: p.color ?? ""})
                 if (expanded === p.id) {
                     const items = [...new Set(p.tracks)].filter(i => byId[i])
                     if (!items.length) out.push({kind: "sub", id: p.id + "-empty", title: "Playlist vide"})
@@ -135,7 +138,7 @@ Item {
     ListModel { id: rowsModel }
     function syncRows() {
         const r = rows.map(o => ({kind: o.kind, rid: o.id, title: o.title ?? "", sub: o.sub ?? "",
-                                  track: o.track ?? "", has: o.has ?? false}))
+                                  track: o.track ?? "", has: o.has ?? false, color: o.color ?? ""}))
         const n = rowsModel.count
         const same = (a, b) => rowsModel.get(a).kind === r[b].kind && rowsModel.get(a).rid === r[b].rid
         let head = 0
@@ -147,7 +150,7 @@ Item {
         for (let k = head; k < r.length - tail; k++) rowsModel.insert(k, r[k])
         for (let k = 0; k < r.length; k++) {
             const m = rowsModel.get(k)
-            for (const f of ["title", "sub", "track", "has"])
+            for (const f of ["title", "sub", "track", "has", "color"])
                 if (m[f] !== r[k][f]) rowsModel.setProperty(k, f, r[k][f])
         }
     }
@@ -437,7 +440,7 @@ Item {
                     readonly property real len: music.player?.length ?? 0
                     readonly property real pos: music.player?.position ?? 0
                     Rectangle {
-                        id: track
+                        id: progressTrack
                         y: 6
                         width: parent.width - 86
                         height: 4
@@ -670,7 +673,8 @@ Item {
                     required property string sub
                     required property string track
                     required property bool has
-                    readonly property var modelData: ({kind: row.kind, id: row.rid, title: row.title, sub: row.sub, track: row.track, has: row.has})
+                    required property string color
+                    readonly property var modelData: ({kind: row.kind, id: row.rid, title: row.title, sub: row.sub, track: row.track, has: row.has, color: row.color})
                     readonly property bool main: kind === "track" || kind === "pl"
                     readonly property bool isArmed: music.armed === kind + ":" + modelData.id
                     width: list.width - 6
@@ -707,6 +711,15 @@ Item {
                         font.weight: Font.Medium
                         text: (row.kind === "pl" ? (music.expanded === row.modelData.id ? "▾ " : "▸ ") : "") + (row.modelData.title ?? "")
                     }
+                    Rectangle {
+                        visible: row.kind === "pl" && row.modelData.color !== "" && !hover.hovered
+                        width: 10; height: 10; radius: 5
+                        x: parent.width - 20
+                        y: 6
+                        color: row.modelData.color || "transparent"
+                        border.width: 1
+                        border.color: Qt.alpha(music.ink, 0.35)
+                    }
                     Caption {
                         visible: row.main
                         x: 8
@@ -726,6 +739,20 @@ Item {
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
+                        IconButton {
+                            size: 28
+                            visible: row.kind === "pl"
+                            on: music.colorFor === row.modelData.id
+                            glyph: music.iPalette
+                            onClicked: {
+                                music.colorFor = row.modelData.id
+                                music.pendingTrack = ""
+                                music.creating = true
+                                nameField.text = row.modelData.color
+                                nameField.forceActiveFocus()
+                                nameField.selectAll()
+                            }
+                        }
                         IconButton {
                             size: 28
                             visible: row.kind === "pl"
@@ -803,6 +830,7 @@ Item {
                             onClicked: {
                                 if (row.kind === "picknew") {
                                     music.pendingTrack = row.modelData.track
+                                    music.colorFor = ""
                                     music.creating = true
                                     nameField.forceActiveFocus()
                                 } else {
@@ -838,7 +866,15 @@ Item {
                         font.pixelSize: 13
                         clip: true
                         onAccepted: {
-                            if (music.tab === 0) {
+                            if (music.colorFor) {
+                                const t = text.trim()
+                                if (t === "" || /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t)) {
+                                    music.run(["set-color", music.colorFor, t])
+                                    music.say(t === "" ? "Couleur par défaut" : "Couleur enregistrée")
+                                } else {
+                                    music.say("Code hexa invalide (ex. #ec7a32)")
+                                }
+                            } else if (music.tab === 0) {
                                 if (/^https?:\/\//.test(text.trim())) {
                                     music.importUrl(text.trim())
                                 } else if (text.trim()) {
@@ -850,15 +886,16 @@ Item {
                             }
                             text = ""
                             music.creating = false
+                            music.colorFor = ""
                             music.pendingTrack = ""
                         }
-                        Keys.onEscapePressed: { text = ""; music.creating = false; music.pendingTrack = ""; focus = false }
+                        Keys.onEscapePressed: { text = ""; music.creating = false; music.colorFor = ""; music.pendingTrack = ""; focus = false }
                     }
                     Caption {
                         x: 10
                         height: parent.height
                         visible: !nameField.text
-                        text: music.tab === 0 ? "Lien YouTube" : "Nom de la playlist, puis Entrée"
+                        text: music.colorFor ? "Code hexa (#ec7a32) · vide = bleu-gris par défaut" : music.tab === 0 ? "Lien YouTube" : "Nom de la playlist, puis Entrée"
                         opacity: 0.45
                     }
                 }
@@ -891,6 +928,7 @@ Item {
                         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: {
                             music.pendingTrack = ""
+                            music.colorFor = ""
                             music.creating = true
                             nameField.forceActiveFocus()
                         }
