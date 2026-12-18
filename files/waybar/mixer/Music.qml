@@ -670,7 +670,7 @@ Item {
                     required property string sub
                     required property string track
                     required property bool has
-                    readonly property var modelData: ({kind: kind, id: rid, title: title, sub: sub, track: track, has: has})
+                    readonly property var modelData: ({kind: row.kind, id: row.rid, title: row.title, sub: row.sub, track: row.track, has: row.has})
                     readonly property bool main: kind === "track" || kind === "pl"
                     readonly property bool isArmed: music.armed === kind + ":" + modelData.id
                     width: list.width - 6
