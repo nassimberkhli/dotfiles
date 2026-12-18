@@ -15,7 +15,7 @@ typedef struct { const char *key, *value; } Entry;
 typedef struct {
     GtkWidget *box, *label;
     GFileMonitor *monitor;
-    GtkWidget *top, *targets[6];
+    GtkWidget *top, *targets[7];
     guint attach_id;
     int hit;
     char *hover, *icon;
@@ -33,7 +33,7 @@ static void refresh_icon(Mixer *m) {
 // One pointer tracker on the bar's toplevel replaces per-module enter/leave
 // handlers: it reports which module is hovered ("mixer", "network", ...) so a
 // single quickshell process can draw every hover panel.
-static const char *const NAMES[] = {"clock", "mixer", "network", "battery", "custom-server", "custom-power"};
+static const char *const NAMES[] = {"clock", "mixer", "network", "battery", "custom-server", "custom-power", "custom-cava"};
 #define NTARGETS (sizeof NAMES / sizeof *NAMES)
 
 static GtkWidget *find_named(GtkWidget *w, const char *name) {

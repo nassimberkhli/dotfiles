@@ -293,8 +293,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
--- Lecteur rmpc + koï (flottant, centré, opaque) et éditeur de couleurs
-hl.bind("ALT + P", hl.dsp.exec_cmd(scripts .. "rmpc-player.sh"))
+-- Pause / lecture (panneau musique) et éditeur de couleurs
+hl.bind("ALT + P", hl.dsp.exec_cmd("playerctl play-pause"))
 hl.bind("ALT + C", hl.dsp.exec_cmd("kitty -o background_opacity=1 --class color-editor --title 'Éditeur de couleurs' -e python ~/.config/waybar/scripts/coloreditor.py"))
 
 
@@ -310,20 +310,9 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
--- Alt+P (lecteur rmpc) et Alt+C (éditeur de couleurs), comme la mini fenêtre Super+P :
+-- Alt+C (éditeur de couleurs), comme la mini fenêtre Super+P :
 -- flottantes, au centre de l'écran, sans blur ni transparence
 -- (le fond opaque de kitty est forcé au lancement : -o background_opacity=1).
-hl.window_rule({
-    name  = "rmpc-player",
-    match = { class = "^(rmpc-player)$" },
-
-    float    = true,
-    size     = "monitor_w*0.5 monitor_h*0.7",
-    min_size = "640 480",
-    center   = true,
-    no_blur  = true,
-})
-
 hl.window_rule({
     name  = "color-editor",
     match = { class = "^(color-editor)$" },

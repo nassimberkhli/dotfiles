@@ -18,7 +18,8 @@ ShellRoot {
     property var panelData: ({})
     property var cache: ({})
     property var prefetch: ["network", "battery", "custom-server", "custom-power"]
-    readonly property bool generic: module !== "mixer" && module !== "clock"
+    readonly property bool isMusic: module === "custom-cava"
+    readonly property bool generic: module !== "mixer" && module !== "clock" && !isMusic
     // 0 = rentré dans la barre, 1 = sorti : le panneau pousse depuis la barre.
     property real reveal: shown ? 1 : 0
     Behavior on reveal {
@@ -35,7 +36,7 @@ ShellRoot {
     property int bottom: 46
     property int monitorX: 0
     property int monitorY: 0
-    readonly property bool inside: overBar || pointer.hovered || mixer.dragging
+    readonly property bool inside: overBar || pointer.hovered || mixer.dragging || musicPanel.busy
     onInsideChanged: {
         if (inside) hide.stop()
         else hide.restart()
@@ -48,6 +49,7 @@ ShellRoot {
         onTriggered: if (!root.inside) {
             root.shown = false
             mixer.reset()
+            musicPanel.reset()
         }
     }
 
@@ -173,6 +175,8 @@ ShellRoot {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "waybar-mixer"
+        // Le panneau musique a un champ de recherche : il prend le clavier au clic seulement.
+        WlrLayershell.keyboardFocus: root.isMusic && root.shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"
         implicitWidth: stage.implicitWidth
         // Marge basse transparente : laisse la goutte s'étirer au-delà de sa taille au repos.
@@ -197,9 +201,11 @@ ShellRoot {
                 width: panel.implicitWidth
                 height: implicitHeight
                 implicitWidth: root.module === "mixer" ? mixer.implicitWidth
-                    : root.module === "clock" ? calendar.implicitWidth : info.implicitWidth
+                    : root.module === "clock" ? calendar.implicitWidth
+                    : root.isMusic ? musicPanel.implicitWidth : info.implicitWidth
                 implicitHeight: root.module === "mixer" ? mixer.implicitHeight
-                    : root.module === "clock" ? calendar.implicitHeight : info.implicitHeight
+                    : root.module === "clock" ? calendar.implicitHeight
+                    : root.isMusic ? musicPanel.implicitHeight : info.implicitHeight
                 readonly property real maxHeight: Math.max(120, (panel.screen?.height ?? 768) - root.bottom - 24)
                 readonly property color ink: theme.readColor("first", "#eeeae2")
                 readonly property color accent: theme.readColor("second", "#e0b04a")
@@ -233,6 +239,19 @@ ShellRoot {
                     maxHeight: stage.maxHeight
                     ink: stage.ink
                     accent: stage.accent
+                    background: stage.back
+                }
+                Music {
+                    id: musicPanel
+                    grow: root.grow
+                    neck: root.neck
+                    visible: root.isMusic
+                    active: root.shown && root.isMusic
+                    width: parent.width
+                    maxHeight: stage.maxHeight
+                    ink: stage.ink
+                    accent: stage.accent
+                    secondary: stage.secondary
                     background: stage.back
                 }
                 Info {
