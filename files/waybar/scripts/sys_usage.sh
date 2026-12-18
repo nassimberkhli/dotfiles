@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Outputs JSON for Waybar custom module:
-# { "text": "", "tooltip": "CPU: 23% | MEM: 45% | 62°C" }
-
-icon=""    # alt options:   󰍛  󰘚
+# Ligne de statistiques de l’infobulle serveur.
 
 # ---- CPU percent (sample /proc/stat twice) ----
 read -r cpu user nice system idle iowait irq softirq steal guest guest_nice < /proc/stat
@@ -62,7 +59,4 @@ if [ "${#temps[@]}" -gt 0 ]; then
   fi
 fi
 
-tooltip="CPU: ${cpu_perc}% | MEM: ${mem_used_perc}% | ${temp_c}°C"
-
-printf '{"text":"%s","tooltip":"%s"}\n' "$icon" "$tooltip"
-
+printf '<b>CPU</b> %s%%   ·   <b>MEM</b> %s%%   ·   %s°C\n' "$cpu_perc" "$mem_used_perc" "$temp_c"

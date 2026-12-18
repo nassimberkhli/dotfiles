@@ -5,8 +5,11 @@ Gauche : lien YouTube, boutons (précédent / pause-play / suivant / aléatoire)
 (Le vrai cava s'affiche dans sa propre fenêtre kitty, sous ce panneau : cf. rmpc-player.sh.)
 Droite : recherche globale (au fil de la frappe) + onglets Tracks / Playlists.
 
-Touches : Ctrl+J / Ctrl+K naviguer · Entrée lire · Tab changer d'onglet · Ctrl+L champ lien
-          Ctrl+P pause/play · Ctrl+B précédent · Ctrl+N suivant · Ctrl+R aléatoire
+Touches : Ctrl+J / Ctrl+K naviguer · Entrée lire un titre ou déplier/replier une playlist
+          Playlists : Ctrl+P lire dans l'ordre · Ctrl+R lire en aléatoire
+          Tab changer d'onglet · Ctrl+L champ lien
+          Tracks : Ctrl+P pause/play · Ctrl+R lire la bibliothèque en aléatoire
+          Ctrl+B précédent · Ctrl+N suivant
           Ctrl+X supprimer de la bibliothèque · Ctrl+U vider le champ · Échap quitter
 
 Bibliothèque : ~/.config/rmpc/library.json. Lecture : yt-dlp résout l'URL audio, MPD la joue.
@@ -18,6 +21,7 @@ pilote la même file.
 import curses
 import json
 import os
+import random
 import re
 import signal
 import subprocess
@@ -130,7 +134,7 @@ def save(lib):
 
 
 def yt_import(url):
-    """Importe une vidéo ou une playlist. Renvoie (nom, contexte de lecture)."""
+    """Renvoie le nom et, pour une vidéo seule, le morceau à lire."""
     r = subprocess.run(["yt-dlp", "--flat-playlist", "-J", "--no-warnings", url],
                        capture_output=True, text=True, timeout=180)
     if r.returncode or not r.stdout.strip():
@@ -145,18 +149,18 @@ def yt_import(url):
         lib = load()
         known = {t["id"]: t for t in lib["tracks"]}
         if d.get("_type") == "playlist":
-            ents = [entry(e) for e in d.get("entries", []) if e and e.get("id")]
+            ents = {e["id"]: entry(e) for e in d.get("entries", []) if e and e.get("id")}
             if not ents:
                 raise RuntimeError("playlist vide ou illisible")
-            for e in ents:
+            for e in ents.values():
                 if e["id"] in known:
                     known[e["id"]].update(e)
                 else:
                     lib["tracks"].append(e)
             lib["playlists"] = [p for p in lib["playlists"] if p["id"] != d["id"]]
             lib["playlists"].append({"id": d["id"], "title": d.get("title") or d["id"],
-                                     "tracks": [e["id"] for e in ents]})
-            name, ctx = d.get("title") or d["id"], ents
+                                     "tracks": list(ents)})
+            name, ctx = d.get("title") or d["id"], None
         else:
             e = entry(d)
             if e["id"] in known:
@@ -179,27 +183,22 @@ def mpd_client():
 CACHE_DIR = f"{HOME}/Music/yt"      # dans music_directory de MPD : lecture locale, sans coupure réseau
 
 
-def cached(tid):
+def cached_files():
     try:
-        for n in os.listdir(CACHE_DIR):
-            if n.startswith(tid + ".") and not n.endswith((".part", ".ytdl")):
-                return n
+        return {n.partition(".")[0]: n for n in os.listdir(CACHE_DIR)
+                if "." in n and not n.endswith((".part", ".ytdl"))}
     except OSError:
-        pass
-    return None
+        return {}
 
 
-def resolve(t):
-    """Télécharge l'audio dans le cache et renvoie son chemin relatif à music_directory."""
+def download(tid):
+    """Télécharge un titre absent du cache et renvoie son nom de fichier."""
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)
-        name = cached(t["id"])
-        if not name:
-            subprocess.run(["yt-dlp", "-f", "bestaudio", "--no-playlist", "--no-warnings", "-q",
-                            "-o", f"{CACHE_DIR}/%(id)s.%(ext)s", YT + t["id"]],
-                           capture_output=True, text=True, timeout=300)
-            name = cached(t["id"])
-        return f"yt/{name}" if name else None
+        subprocess.run(["yt-dlp", "-f", "bestaudio", "--no-playlist", "--no-warnings", "-q",
+                        "-o", f"{CACHE_DIR}/%(id)s.%(ext)s", YT + tid],
+                       capture_output=True, text=True, timeout=300)
+        return cached_files().get(tid)
     except Exception:
         return None
 
@@ -211,6 +210,64 @@ def mpd_update(c):
         time.sleep(0.2)
         if "updating_db" not in c.cmd("status"):
             return
+
+
+def fill_queue(c, ctx):
+    tracks = list(dict.fromkeys(t["id"] for t in ctx["tracks"]))
+    if not tracks:
+        return
+    shuffle = ctx.get("shuffle")
+    if shuffle is None:  # En ouvrant un titre, conserver le mode de lecture courant.
+        shuffle = c.status().get("random") == "1"
+    elif shuffle:
+        # Choisir le premier titre avant les téléchargements, même si un seul est prêt.
+        i = random.randrange(len(tracks))
+        tracks = tracks[i:] + tracks[:i]
+
+    c.clear()
+    c.repeat(0)
+    c.cmd("single", 0)
+    c.cmd("consume", 0)
+    c.random(0)
+
+    # Charger toute la partie déjà en cache avant de démarrer. Les téléchargements
+    # plus longs peuvent continuer pendant la lecture, sans boucler sur une file partielle.
+    files = cached_files()
+    count = 0
+    first_to_play = None
+    with ThreadPoolExecutor(3) as ex:
+        pending = {tid: ex.submit(download, tid) for tid in tracks if tid not in files}
+        for tid in tracks:
+            name = files.get(tid)
+            if not name:
+                if first_to_play is not None and not pending[tid].done():
+                    c.playid(first_to_play)
+                    c.random(int(shuffle))
+                    first_to_play = None
+                name = pending[tid].result()
+                if not name:
+                    continue
+            url = f"yt/{name}"
+            try:
+                sid = c.addid(url)
+            except RuntimeError:
+                mpd_update(c)
+                try:
+                    sid = c.addid(url)
+                except RuntimeError:
+                    continue
+            count += 1
+            if count == 1:
+                first_to_play = sid
+            elif first_to_play is None and c.status().get("state") == "stop":
+                # La file s'est épuisée en attendant le téléchargement suivant.
+                c.playid(sid)
+    if first_to_play is not None:
+        c.playid(first_to_play)
+        c.random(int(shuffle))
+    # En mode random, MPD remélange la file à chaque tour complet.
+    if count > 1 and count == len(tracks):
+        c.repeat(1)
 
 
 def fill():
@@ -226,23 +283,7 @@ def fill():
         f.write(str(os.getpid()))
     with open(CTX) as f:
         ctx = json.load(f)
-    tracks, album = ctx["tracks"], ctx["album"]
-    c = mpd_client()
-    c.clear()
-    c.repeat(1)
-    started = False
-    with ThreadPoolExecutor(3) as ex:
-        for t, url in zip(tracks, ex.map(resolve, tracks)):
-            if not url:
-                continue
-            mpd_update(c)
-            try:
-                sid = c.addid(url)
-            except Exception:
-                continue
-            if not started:
-                c.playid(sid)
-                started = True
+    fill_queue(mpd_client(), ctx)
 
 
 # ───────────────────────── interface ─────────────────────────
@@ -289,7 +330,8 @@ def mmss(x):
 # ───────────────────────── palette (color.sh / Alt+C) ─────────────────────────
 COLOR_SH = f"{HOME}/.config/color.sh"
 # Entrées de palette terminal réservées (redéfinies par OSC 4) : couleurs exactes, suivent Alt+C.
-IDX = {"c2": 240, "c3": 241, "c6": 242, "bg": 243, "g1": 244, "g2": 245}
+IDX = {"c2": 240, "c3": 241, "c6": 242, "bg": 243, "g1": 244, "g2": 245,
+       "black": 246, "white": 247}
 
 
 def read_palette():
@@ -313,7 +355,8 @@ def mix_hex(a, b, t):
 def apply_palette():
     pal = read_palette()
     cols = {"c2": pal["2"], "c3": pal["3"], "c6": pal["6"], "bg": pal["BG"],
-            "g1": mix_hex(pal["2"], pal["3"], 0.33), "g2": mix_hex(pal["2"], pal["3"], 0.66)}
+            "g1": mix_hex(pal["2"], pal["3"], 0.33), "g2": mix_hex(pal["2"], pal["3"], 0.66),
+            "black": "#000000", "white": "#ffffff"}
     os.write(1, "".join(f"\033]4;{IDX[k]};{v}\033\\" for k, v in cols.items()).encode())
 
 
@@ -330,6 +373,7 @@ class App:
         s.q = s.link = ""
         s.focus = "search"
         s.tab = 0
+        s.expanded = None
         s.sel = s.top = 0
         s.msg, s.msg_t = "", 0
         s.st, s.song = {}, {}
@@ -376,17 +420,23 @@ class App:
         elif a == "prev":
             s.mpd("previous")
         elif a == "rand":
-            s.mpd("random", 0 if s.st.get("random") == "1" else 1)
+            enable = s.st.get("random") != "1"
+            if enable:
+                s.mpd("cmd", "single", 0)
+                s.mpd("cmd", "consume", 0)
+                if s.st.get("playlistlength") == "1":
+                    s.mpd("repeat", 0)
+            s.mpd("random", int(enable))
 
     # -- lecture / import
-    def start(s, name, ctx):
+    def start(s, name, ctx, shuffle=None):
         if not ctx:
-            return
+            return s.say("Playlist vide")
         with open(CTX, "w") as f:
-            json.dump({"album": name, "tracks": ctx}, f, ensure_ascii=False)
+            json.dump({"album": name, "tracks": ctx, "shuffle": shuffle}, f, ensure_ascii=False)
         subprocess.Popen([sys.executable, os.path.abspath(__file__), "--fill"], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        s.say(f"Lecture : {name}")
+        s.say(("Lecture aléatoire : " if shuffle else "Lecture : ") + name)
 
     def do_import(s):
         url = s.link.strip()
@@ -401,18 +451,45 @@ class App:
         try:
             name, ctx = yt_import(url)
             s.lib = load()
-            s.start(name, ctx)
+            if ctx is None:
+                s.say(f"Playlist importée : {name}")
+            else:
+                s.start(name, ctx)
         except Exception as e:
             s.say("Échec : " + str(e)[:90])
 
+    def playlist_tracks(s, playlist):
+        byid = {t["id"]: t for t in s.lib["tracks"]}
+        return [byid[i] for i in dict.fromkeys(playlist["tracks"]) if i in byid]
+
     def items(s):
+        """Chaque ligne contient son entrée de bibliothèque et un éventuel détail."""
         if s.tab == 0:
-            return filt(s.lib["tracks"], s.q, lambda t: t["title"] + " " + t["channel"])
-        return filt(s.lib["playlists"], s.q, lambda p: p["title"])
+            return [(t, None) for t in filt(s.lib["tracks"], s.q, lambda t: t["title"] + " " + t["channel"])]
+        rows = []
+        for p in filt(s.lib["playlists"], s.q, lambda p: p["title"]):
+            rows.append((p, None))
+            if p["id"] == s.expanded:
+                tracks = s.playlist_tracks(p)
+                if not tracks:
+                    rows.append((p, "Playlist vide"))
+                for n, t in enumerate(tracks, 1):
+                    rows.append((p, f"{n}. {t['title']}"))
+        return rows
+
+    def current_row(s):
+        its = s.items()
+        return its[min(s.sel, len(its) - 1)] if its else (None, None)
 
     def current(s):
-        its = s.items()
-        return its[min(s.sel, len(its) - 1)] if its else None
+        return s.current_row()[0]
+
+    def play_playlist(s, shuffle):
+        p = s.current()
+        if p:
+            s.start(p["title"], s.playlist_tracks(p), shuffle)
+        else:
+            s.say("Aucune playlist sélectionnée")
 
     def enter(s):
         if s.focus == "link":
@@ -425,13 +502,20 @@ class App:
             i = allt.index(it)
             s.start("Library", allt[i:] + allt[:i])
         else:
-            byid = {t["id"]: t for t in s.lib["tracks"]}
-            s.start(it["title"], [byid[i] for i in it["tracks"] if i in byid])
+            s.expanded = None if s.expanded == it["id"] else it["id"]
+            s.sel = s.items().index((it, None))
+            if s.expanded and s.rows:
+                # Garder le nom visible et faire de la place aux titres en dessous.
+                visible = min(s.rows - 1, max(1, len(it["tracks"])))
+                s.top = max(s.top, s.sel + 1 + visible - s.rows)
+            s.armed = None
 
     def ask_delete(s):
-        it = s.current()
+        it, detail = s.current_row()
         if not it:
             return
+        if detail is not None:
+            return s.say("Sélectionne le nom de la playlist pour la supprimer")
         if s.armed and s.armed[0] == it["id"] and time.time() - s.armed[1] < 4:
             s.armed = None
             return s.delete()
@@ -445,7 +529,7 @@ class App:
         with LIBLOCK:
             lib = load()
             if s.tab == 0:
-                name = cached(it["id"])
+                name = cached_files().get(it["id"])
                 if name:
                     try:
                         os.remove(f"{CACHE_DIR}/{name}")
@@ -456,6 +540,8 @@ class App:
                     p["tracks"] = [i for i in p["tracks"] if i != it["id"]]
             else:
                 lib["playlists"] = [p for p in lib["playlists"] if p["id"] != it["id"]]
+                if s.expanded == it["id"]:
+                    s.expanded = None
             save(lib)
             s.lib = lib
         s.say("Supprimé de la bibliothèque")
@@ -538,8 +624,11 @@ class App:
         setattr(s, field, cur)
         if field == "q":
             s.sel = s.top = 0
+            s.expanded = None
 
     def key(s, ch):
+        if ch == curses.KEY_ENTER:
+            ch = "\r"
         if s.mode and ch != curses.KEY_RESIZE and ch != curses.KEY_MOUSE:
             return s.key_mode(ch)
         if isinstance(ch, int):
@@ -563,23 +652,37 @@ class App:
             s.enter()
         elif ch == "\t":
             s.tab, s.sel, s.top = 1 - s.tab, 0, 0
+            s.expanded = None
+            s.focus = "search"
         elif ch == "\x0c":        # Ctrl+L
             s.focus = "search" if s.focus == "link" else "link"
         elif ch == "\x1b":
             if s.focus == "link":
                 s.focus = "search"
+            elif s.expanded is not None:
+                it = s.current()
+                s.expanded = None
+                if it:
+                    s.sel = s.items().index((it, None))
             elif s.q:
                 s.edit("clear")
             else:
                 raise SystemExit
+        elif ch == "\x12":       # Ctrl+R : démarrer dans l'onglet actif
+            if s.tab == 1:
+                s.play_playlist(shuffle=True)
+            elif s.lib["tracks"]:
+                s.start("Library", s.lib["tracks"], True)
+            else:
+                s.say("Bibliothèque vide")
+        elif ch == "\x10" and s.tab == 1 and s.focus == "search":
+            s.play_playlist(shuffle=False)
         elif ch == "\x10":
             s.act("toggle")
         elif ch == "\x0e":
             s.act("next")
         elif ch == "\x02":
             s.act("prev")
-        elif ch == "\x12":
-            s.act("rand")
         elif ch == "\x18":       # Ctrl+X : suppression, à confirmer par un second appui
             s.ask_delete()
         elif ch == "\x01":       # Ctrl+A : ajouter / retirer le morceau d'une playlist
@@ -608,9 +711,10 @@ class App:
         # liste de droite : clic = sélection, double clic = suppression
         if not s.mode and x >= s.rx and 6 <= y < 6 + s.rows:
             i = s.top + y - 6
-            if i < len(s.items()):
+            items = s.items()
+            if i < len(items):
                 s.sel = i
-                if b & curses.BUTTON1_DOUBLE_CLICKED:
+                if b & curses.BUTTON1_DOUBLE_CLICKED and items[i][1] is None:
                     s.delete()
 
     # -- rendu
@@ -672,7 +776,8 @@ class App:
             s.put(9, 3 + bw, f" {mmss(el)}/{mmss(du) if du else '--:--'}", dim)
         else:
             s.put(7, 2, "Rien en lecture", dim)
-        hints = ("^J / ^K   naviguer", "↵          lire", "Tab        onglet", "^L         champ lien",
+        hints = ("^J / ^K   naviguer", "↵          déplier / replier" if s.tab else "↵          lire",
+                 "Tab        onglet", "^L         champ lien",
                  "^A         playlist +/-", "^T         nouvelle playlist", "^X         supprimer", "Échap      quitter")
         y0 = h - 2 - len(hints)
         if y0 >= 11:
@@ -693,10 +798,15 @@ class App:
             tx += len(lab) + 1
         if s.mode:
             return s.draw_mode(rx, rw, h)
+        if s.tab == 1:
+            s.put(h - 2, rx, clip("^P lire   ^R aléatoire   ↵ déplier/replier", rw), dim)
+        else:
+            s.put(h - 2, rx, clip("^R lire la bibliothèque en aléatoire", rw), dim)
         its = s.items()
         rows = max(1, h - 9)
         s.rx, s.rows = rx, rows
         s.sel = min(s.sel, max(0, len(its) - 1))
+        s.top = min(s.top, max(0, len(its) - rows))
         if s.sel < s.top:
             s.top = s.sel
         if s.sel >= s.top + rows:
@@ -704,12 +814,18 @@ class App:
         if not its:
             s.put(6, rx, "Aucun résultat" if (s.lib["tracks"] or s.lib["playlists"]) else
                   "Bibliothèque vide : colle un lien YouTube à gauche (Ctrl+L)", dim)
-        for r, it in enumerate(its[s.top:s.top + rows]):
+        for r, (it, detail) in enumerate(its[s.top:s.top + rows]):
             y, cur = 6 + r, s.top + r == s.sel
+            if detail is not None:
+                line = clip((" ▸ " if cur else "   ") + detail, rw)
+                line += " " * (rw - sum(cw(ch) for ch in line))
+                s.put(y, rx, line, curses.color_pair(7) | (bold if cur else 0))
+                continue
             if s.tab == 0:
                 main, extra = it["title"], it["channel"]
             else:
-                main, extra = "≋ " + it["title"], f"{len(it['tracks'])} titres"
+                main = ("▾ " if s.expanded == it["id"] else "▸ ") + it["title"]
+                extra = f"{len(it['tracks'])} titres"
             line = clip(main, rw - 2)
             if cur:
                 s.put(y, rx, "▌" + line.ljust(rw - 1), curses.color_pair(4) | bold)
@@ -786,10 +902,12 @@ def main(scr):
         curses.init_pair(4, i["bg"], i["c2"])               # sélection : fond sur accent, comme le thème rmpc
         curses.init_pair(5, i["g1"], -1)                    # dégradé du cava
         curses.init_pair(6, i["g2"], -1)
+        curses.init_pair(7, i["black"], i["white"])
     else:
         for n, fg in ((1, curses.COLOR_YELLOW), (2, curses.COLOR_YELLOW), (3, curses.COLOR_WHITE), (5, curses.COLOR_YELLOW), (6, curses.COLOR_YELLOW)):
             curses.init_pair(n, fg, -1)
         curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_YELLOW)
+        curses.init_pair(7, curses.COLOR_BLACK, curses.COLOR_WHITE)
     App(scr).run()
 
 

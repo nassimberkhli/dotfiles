@@ -1,1 +1,8 @@
 @import "colors.css";
+
+#clock {
+  color: @first;
+  font-size: 14px;
+  padding: 0 12px 0 16px;
+  margin: 5px 0;
+}

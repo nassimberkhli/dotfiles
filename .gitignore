@@ -12,3 +12,9 @@ icon-theme.cache
 # Caches Python générés
 __pycache__/
 *.pyc
+
+# Modules CFFI compilés sur la machine cible
+files/waybar/clock/clock.so
+files/waybar/clock/clock.so.new
+files/waybar/mixer/mixer.so
+files/waybar/mixer/mixer.so.new
