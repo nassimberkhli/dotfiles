@@ -9,6 +9,7 @@
   music.py new-pl <nom> [track-id]  créer une playlist (avec un titre éventuel)
   music.py import-url <lien>        ajouter un son (ou une playlist) depuis un lien YouTube
   music.py toggle <pl-id> <track-id>  ajouter / retirer un titre d'une playlist
+  music.py set-color <pl-id> [#hex]  couleur de la playlist (fond d'écran) ; sans code : retour au défaut
 """
 import json
 import os
@@ -34,6 +35,52 @@ def start(name, tracks, shuffle=None):
 def playlist_tracks(lib, pl):
     byid = {t["id"]: t for t in lib["tracks"]}
     return [byid[i] for i in dict.fromkeys(pl["tracks"]) if i in byid]
+
+
+def live_sync(pl_title, tid, added):
+    """Si cette playlist est en cours de lecture, répercute l'ajout / le retrait dans la file MPD et le contexte."""
+    try:
+        with open(P.CTX) as f:
+            ctx = json.load(f)
+    except Exception:
+        return
+    if ctx.get("album") != pl_title:
+        return
+    try:
+        c = P.mpd_client()
+    except Exception:
+        return
+    try:
+        if c.status().get("state") == "stop":
+            return
+        lib = P.load()
+        track = next((t for t in lib["tracks"] if t["id"] == tid), None)
+        have = any(t["id"] == tid for t in ctx["tracks"])
+        if added and track and not have:
+            ctx["tracks"].append(track)
+            name = P.cached_files().get(tid) or P.download(tid)     # télécharge s'il n'est pas en cache
+            if name:
+                url = f"yt/{name}"
+                try:
+                    c.addid(url)
+                except RuntimeError:
+                    P.mpd_update(c)
+                    c.addid(url)
+        elif not added and have:
+            ctx["tracks"] = [t for t in ctx["tracks"] if t["id"] != tid]
+            name = P.cached_files().get(tid)
+            if name:
+                found = c.cmd("playlistfind", "file", f"yt/{name}")
+                if found.get("id"):
+                    c.cmd("deleteid", found["id"])
+        tmp = P.CTX + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(ctx, f, ensure_ascii=False)
+        os.replace(tmp, P.CTX)
+    except Exception:
+        pass
+    finally:
+        c.disconnect()
 
 
 def main(argv):
@@ -79,14 +126,34 @@ def main(argv):
     elif cmd == "import-url":
         P.yt_import(args[0].strip())
     elif cmd == "toggle":
+        title, added = None, False
         with P.LIBLOCK:
             lib = P.load()
             for p in lib["playlists"]:
                 if p["id"] == args[0]:
                     if args[1] in p["tracks"]:
                         p["tracks"] = [i for i in p["tracks"] if i != args[1]]
+                        added = False
                     else:
                         p["tracks"].append(args[1])
+                        added = True
+                    title = p["title"]
+            P.save(lib)
+        if title is not None:
+            live_sync(title, args[1], added)
+    elif cmd == "set-color":
+        raw = (args[1] if len(args) > 1 else "").strip().lstrip("#")
+        if len(raw) == 3 and all(c in "0123456789abcdefABCDEF" for c in raw):
+            raw = "".join(c * 2 for c in raw)
+        ok = len(raw) == 6 and all(c in "0123456789abcdefABCDEF" for c in raw)
+        with P.LIBLOCK:
+            lib = P.load()
+            for p in lib["playlists"]:
+                if p["id"] == args[0]:
+                    if ok:
+                        p["color"] = "#" + raw.lower()
+                    else:
+                        p.pop("color", None)
             P.save(lib)
     else:
         sys.exit(__doc__)
