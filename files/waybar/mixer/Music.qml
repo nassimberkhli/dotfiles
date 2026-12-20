@@ -118,7 +118,6 @@ Item {
                 if (pickerFor === t.id) {
                     for (const p of lib.playlists)
                         out.push({kind: "pickrow", id: p.id, track: t.id, title: p.title, has: p.tracks.indexOf(t.id) >= 0})
-                    out.push({kind: "picknew", id: "new", track: t.id})
                 }
             }
         } else {
@@ -820,7 +819,7 @@ Item {
 
                     // Sélecteur « ajouter à une playlist »
                     Rectangle {
-                        visible: row.kind === "pickrow" || row.kind === "picknew"
+                        visible: row.kind === "pickrow"
                         anchors.fill: parent
                         anchors.leftMargin: 14
                         radius: 7
@@ -830,15 +829,15 @@ Item {
                             height: parent.height
                             font.pixelSize: 14
                             color: music.accent
-                            text: row.kind === "picknew" ? music.iPlus : row.modelData.has ? music.iCheck : ""
+                            text: row.modelData.has ? music.iCheck : ""
                         }
                         Caption {
                             x: 28
                             width: parent.width - 36
                             height: parent.height
                             font.pixelSize: 12
-                            opacity: row.kind === "picknew" ? 0.85 : 0.8
-                            text: row.kind === "picknew" ? "Nouvelle playlist…" : (row.modelData.title ?? "")
+                            opacity: 0.8
+                            text: row.modelData.title ?? ""
                         }
                         MouseArea {
                             id: pickArea
@@ -846,16 +845,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if (row.kind === "picknew") {
-                                    music.pendingTrack = row.modelData.track
-                                    music.colorFor = ""
-                                    music.renameFor = ""
-                                    music.creating = true
-                                    nameField.forceActiveFocus()
-                                } else {
-                                    music.run(["toggle", row.modelData.id, row.modelData.track])
-                                    music.say(row.modelData.has ? "Retiré de « " + row.modelData.title + " »" : "Ajouté à « " + row.modelData.title + " »")
-                                }
+                                music.run(["toggle", row.modelData.id, row.modelData.track])
+                                music.say(row.modelData.has ? "Retiré de « " + row.modelData.title + " »" : "Ajouté à « " + row.modelData.title + " »")
                             }
                         }
                     }
