@@ -294,7 +294,7 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 -- Pause / lecture (panneau musique) et éditeur de couleurs
-hl.bind("ALT + P", hl.dsp.exec_cmd("playerctl play-pause"))
+hl.bind("ALT + P", hl.dsp.exec_cmd("playerctl -a status | grep -q Playing && playerctl -a pause || playerctl play-pause"))
 hl.bind("ALT + C", hl.dsp.exec_cmd("kitty -o background_opacity=1 --class color-editor --title 'Éditeur de couleurs' -e python ~/.config/waybar/scripts/coloreditor.py"))
 
 
