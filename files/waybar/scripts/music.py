@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Actions du panneau musique de la waybar : s'appuie sur rmpc/player.py (bibliothèque, cache, file MPD).
 
+  music.py progress                 suivre la position du morceau courant
   music.py play-track <id>          lire un titre (file = toute la bibliothèque à partir de lui)
   music.py play-all-shuffle         bibliothèque entière en aléatoire
   music.py play-pl <id> [shuffle]   lire une playlist, dans l'ordre ou en aléatoire
@@ -100,8 +101,28 @@ def rename_context(old, new):
         pass
 
 
+def watch_progress():
+    """Une seule connexion MPD pendant que le panneau est ouvert."""
+    client = None
+    while True:
+        try:
+            if client is None:
+                client = P.mpd_client()
+            status = client.status()
+        except (OSError, RuntimeError):
+            if client is not None:
+                client.disconnect()
+                client = None
+            status = {}
+        elapsed = status.get("elapsed", "0") if status.get("state") in ("play", "pause") else "0"
+        print(elapsed, flush=True)
+        time.sleep(0.25 if client else 1)
+
+
 def main(argv):
     cmd, args = argv[0], argv[1:]
+    if cmd == "progress":
+        return watch_progress()
     lib = P.load()
     if cmd == "play-track":
         tracks = lib["tracks"]

@@ -212,11 +212,18 @@ Item {
             }
         }
     }
-    Timer {
-        interval: 500
-        repeat: true
-        running: music.active && music.playing
-        onTriggered: music.player?.positionChanged()
+    // Au changement de titre, mpd-mpris peut laisser la position du titre précédent.
+    Connections {
+        target: music.player
+        function onTrackChanged() { progress.elapsed = 0 }
+    }
+    Process {
+        command: ["/usr/bin/python3", music.script, "progress"]
+        running: music.active && !!music.player
+        stdout: SplitParser {
+            onRead: data => { progress.elapsed = Number(data) || 0 }
+        }
+        onExited: progress.elapsed = 0
     }
 
     Dock {
@@ -440,7 +447,8 @@ Item {
                     width: parent.width - 12
                     height: 16
                     readonly property real len: music.player?.length ?? 0
-                    readonly property real pos: music.player?.position ?? 0
+                    property real elapsed: 0
+                    readonly property real pos: music.player?.playbackState === MprisPlaybackState.Stopped ? 0 : elapsed
                     Rectangle {
                         id: progressTrack
                         y: 6
@@ -473,8 +481,8 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: m => {
                                 if (music.player && progress.len > 0) {
-                                    music.player.position = Math.max(0, Math.min(1, m.x / width)) * progress.len
-                                    music.player.positionChanged()
+                                    progress.elapsed = Math.max(0, Math.min(1, m.x / width)) * progress.len
+                                    music.player.position = progress.elapsed
                                 }
                             }
                         }
